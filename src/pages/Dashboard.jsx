@@ -1,6 +1,11 @@
 import { Link } from 'react-router-dom';
-import { indicadores as indicadoresSg, rango, ultimoMesCerrado } from '../lib/sgsst.js';
-import { ANIO } from '../data/seed3.js';
+import { indicadores as indicadoresSg, rango, ultimoMesCerrado, estadoHallazgo, hoyIso, ESTADOS_HZ } from '../lib/sgsst.js';
+import { Lineas, Barras, Dona, SERIE, COLOR_CLASE, COLOR_ESTADO } from '../components/charts.jsx';
+import { ChevronRight, PenLine } from 'lucide-react';
+
+const COLOR_HZ = { Cerrado: COLOR_ESTADO.ok, 'En proceso': COLOR_ESTADO.info, 'Abierto dentro del plazo': COLOR_ESTADO.warn, 'Abierto fuera del plazo': COLOR_ESTADO.bad };
+const VerMas = ({ to }) => <Link to={to} className="link ver-mas">Ver más <ChevronRight size={14} /></Link>;
+import { ANIO, MESES_C } from '../data/seed3.js';
 import { useStore, acreditacion, motivosBloqueo, estadoFecha, fmtFecha, nombreUnidad, nombreUsuario, puedeFirmar, hoy } from '../store.jsx';
 import { Badge, Card, PageHeader, Progress, Stat, Empty } from '../components/ui.jsx';
 import { TIPOS_PERMISO, ROLES } from '../data/seed.js';
@@ -24,11 +29,15 @@ export default function Dashboard() {
   const kpi = indicadoresSg(db, { sedes: visibleUnits, meses: rango(0, ultimoMesCerrado(db)), anio: ANIO });
   const metas = db.estadisticas.metas || { IF: 0.6, TRIR: 4.72 };
 
-  const porUnidad = visibleUnits.map((u) => ({
-    u, abiertos: planes.filter((p) => p.unidad === u && p.estado !== 'Cerrado').length,
-    bloq: personal.filter((p) => p.unidad === u && acreditacion(p) === 'bloqueado').length,
-  }));
-  const maxA = Math.max(1, ...porUnidad.map((x) => x.abiertos));
+  const corto = (u) => nombreUnidad(db, u).replace('U.M. ', '').replace('DMZ ', '').replace(/ · .*/, '');
+  const mesesYtd = rango(0, ultimoMesCerrado(db));
+  const presentes = [...new Set(kpi.eventos.map((e) => e.clase))];
+  const clasesEv = presentes.map((c) => ({ etiqueta: c, valor: kpi.eventos.filter((e) => e.clase === c).length, color: COLOR_CLASE[c] || SERIE[0] })).sort((a, b) => b.valor - a.valor);
+  const hz = db.hallazgos.filter((h) => inScope(h.sede));
+  const sedesHz = visibleUnits.filter((u) => hz.some((h) => h.sede === u));
+  const umsPar = visibleUnits.filter((u) => paradas.some((p) => p.unidad === u));
+  const sedesPlan = visibleUnits.filter((u) => abiertos.some((p) => p.unidad === u));
+  const sedesPers = visibleUnits.filter((u) => personal.some((p) => p.unidad === u));
 
   return (
     <>
@@ -44,86 +53,42 @@ export default function Dashboard() {
         <Stat label="Horas hombre" value={kpi.hht.toLocaleString('es-PE')} hint={`${kpi.eventos.length} eventos en el año`} />
       </div>
 
-      <div className="grid-2">
-        <Card title="Paradas en curso" actions={<Link to="/paradas" className="link">Ver todas</Link>}>
-          {enCurso.length === 0 && <Empty>No hay paradas en curso.</Empty>}
-          {enCurso.map((p) => (
-            <Link to={`/paradas/${p.id}`} key={p.id} className="row-link">
-              <div className="grow">
-                <strong>{p.equipo}</strong>
-                <span className="muted small">{nombreUnidad(db, p.unidad)} · {p.tipo} · hasta {fmtFecha(p.fin)}</span>
-                <Progress value={p.avance} />
-              </div>
-              <span className="pct">{p.avance}%</span>
-            </Link>
-          ))}
-          {proximas.slice(0, 3).map((p) => (
-            <Link to={`/paradas/${p.id}`} key={p.id} className="row-link">
-              <div className="grow">
-                <strong>{p.equipo}</strong>
-                <span className="muted small">{nombreUnidad(db, p.unidad)} · inicia {fmtFecha(p.inicio)}</span>
-              </div>
-              <Badge>Planificada</Badge>
-            </Link>
-          ))}
+      {misFirmas.length > 0 && (
+        <Link to="/permisos" className="dash-alerta"><PenLine size={16} /> Tienes {misFirmas.length} permiso(s) de alto riesgo esperando tu firma <ChevronRight size={16} /></Link>
+      )}
+      <div className="grid-2 dash-charts">
+        <Card title="TRIR acumulado del año" actions={<VerMas to="/estadisticas" />}>
+          <Lineas etiquetas={mesesYtd.map((m) => MESES_C[m])} alto={210} meta={metas.TRIR} formato={(v) => v.toFixed(2)}
+            series={[{ nombre: 'TRIR acumulado', color: SERIE[0], valores: mesesYtd.map((m) => Math.round(indicadoresSg(db, { sedes: visibleUnits, meses: rango(0, m), anio: ANIO }).TRIR * 100) / 100) }]} />
         </Card>
-
-        <Card title="Esperan tu firma" actions={<Link to="/permisos" className="link">Ir a permisos</Link>}>
-          {misFirmas.length === 0 && <Empty>No tienes permisos pendientes de firma.</Empty>}
-          {misFirmas.map((p) => (
-            <Link to={`/permisos/${p.id}`} key={p.id} className="row-link">
-              <div className="grow">
-                <strong>{p.id} · {TIPOS_PERMISO[p.tipo]}</strong>
-                <span className="muted small">{p.tarea}</span>
-              </div>
-              <Badge>Pendiente firmas</Badge>
-            </Link>
-          ))}
+        <Card title="Eventos por clasificación" actions={<VerMas to="/incidentes?tab=panel" />}>
+          {kpi.eventos.length ? <Dona centro={kpi.eventos.length} subcentro="eventos" datos={clasesEv} /> : <Empty>Sin eventos en el año.</Empty>}
         </Card>
-
-        <Card title="Personal bloqueado para ingresar" actions={<Link to="/personal" className="link">Ver personal</Link>}>
-          {bloqueados.length === 0 && <Empty>Todo el personal está habilitado.</Empty>}
-          <table className="table compact">
-            <tbody>
-              {bloqueados.slice(0, 8).map((p) => (
-                <tr key={p.id}>
-                  <td><strong>{p.nombre}</strong><div className="muted small">{p.cargo} · {nombreUnidad(db, p.unidad)}</div></td>
-                  <td className="right">{motivosBloqueo(p).map((m) => <Badge key={m} tone="bad">{m}</Badge>)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Card title="Hallazgos de inspección por status" actions={<VerMas to="/inspecciones?tab=kpi" />}>
+          {hz.length ? (
+            <Barras etiquetas={sedesHz.map(corto)} alto={210}
+              series={ESTADOS_HZ.map((e) => ({ nombre: e, color: COLOR_HZ[e], valores: sedesHz.map((sd) => hz.filter((h) => h.sede === sd && estadoHallazgo(h, hoyIso()) === e).length) }))} />
+          ) : <Empty>Sin hallazgos registrados.</Empty>}
         </Card>
-
-        <Card title="Planes de acción vencidos" actions={<Link to="/planes" className="link">Ver planes</Link>}>
-          {vencidos.length === 0 && <Empty>Sin planes vencidos.</Empty>}
-          <table className="table compact">
-            <tbody>
-              {vencidos.map((p) => (
-                <tr key={p.id}>
-                  <td><strong>{p.descripcion}</strong><div className="muted small">{p.id} · {nombreUsuario(db, p.responsable)} · {nombreUnidad(db, p.unidad)}</div></td>
-                  <td className="right"><Badge tone="bad">Venció {fmtFecha(p.vence)}</Badge></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Card title="Paradas y proyectos por unidad minera" actions={<VerMas to="/unidades" />}>
+          {paradas.length ? (
+            <Barras etiquetas={umsPar.map(corto)} alto={210}
+              series={[['En curso', SERIE[0]], ['Planificada', SERIE[3]], ['Cerrada', SERIE[2]]].map(([e, color]) => ({ nombre: e, color, valores: umsPar.map((u) => paradas.filter((p) => p.unidad === u && p.estado === e).length) }))} />
+          ) : <Empty>Sin paradas registradas en estas sedes.</Empty>}
+        </Card>
+        <Card title="Planes de acción abiertos" actions={<VerMas to="/planes" />}>
+          {abiertos.length ? (
+            <Barras etiquetas={sedesPlan.map(corto)} alto={210}
+              series={[{ nombre: 'Dentro del plazo', color: COLOR_ESTADO.warn, valores: sedesPlan.map((u) => abiertos.filter((p) => p.unidad === u && p.vence >= hoy()).length) }, { nombre: 'Vencidos', color: COLOR_ESTADO.bad, valores: sedesPlan.map((u) => vencidos.filter((p) => p.unidad === u).length) }]} />
+          ) : <Empty>Sin planes de acción abiertos.</Empty>}
+        </Card>
+        <Card title="Acreditación del personal" actions={<VerMas to="/personal" />}>
+          {personal.length ? (
+            <Barras etiquetas={sedesPers.map(corto)} alto={210}
+              series={[['habilitado', 'Habilitado', COLOR_ESTADO.ok], ['por vencer', 'Por vencer', COLOR_ESTADO.warn], ['bloqueado', 'Bloqueado', COLOR_ESTADO.bad]].map(([k, nombre, color]) => ({ nombre, color, valores: sedesPers.map((u) => personal.filter((p) => p.unidad === u && acreditacion(p) === k).length) }))} />
+          ) : <Empty>Sin personal registrado.</Empty>}
         </Card>
       </div>
-
-      {visibleUnits.length > 1 && (
-        <Card title="Planes de acción abiertos por sede">
-          <div className="bars">
-            {porUnidad.map((x) => (
-              <div className="bar-row" key={x.u}>
-                <span className="bar-label">{nombreUnidad(db, x.u)}</span>
-                <div className="bar-track"><div className="bar-fill" style={{ width: `${(x.abiertos / maxA) * 100}%` }} /></div>
-                <span className="bar-val">{x.abiertos}</span>
-                <span className="muted small bar-extra">{x.bloq} bloqueados</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
     </>
   );
 }

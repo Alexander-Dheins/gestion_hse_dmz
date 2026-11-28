@@ -58,7 +58,7 @@ export default function Hallazgos() {
     const rec = { ...nuevo, id: `HZ-${ANIO}-${String(n).padStart(3, '0')}`, avance: 0, fechaCierre: null, evidencia: null };
     setGuardando(true);
     const items = await subirAdjuntos(archivosNuevo, user);
-    update((d) => { d.hallazgos.push({ ...rec, adjuntos: registrarAdjuntos(d, 'hallazgos', rec.id, items) }); }, `Hallazgo ${rec.id} registrado${items.length ? ` con ${items.length} archivo(s)` : ''}${nuevo.riesgo === 'Alto' ? ' · alerta de riesgo alto enviada al líder HSE' : ''}`);
+    update((d) => { d.hallazgos.push({ ...rec, adjuntos: registrarAdjuntos(d, 'hallazgos', rec.id, items, rec.sede) }); }, `Hallazgo ${rec.id} registrado${items.length ? ` con ${items.length} archivo(s)` : ''}${nuevo.riesgo === 'Alto' ? ' · alerta de riesgo alto enviada al líder HSE' : ''}`);
     setGuardando(false);
     setArchivosNuevo([]);
     setNuevo(null);
@@ -73,7 +73,7 @@ export default function Hallazgos() {
     update((d) => {
       const h = d.hallazgos.find((x) => x.id === edit.id);
       Object.assign(h, { accion: edit.accion, responsable: edit.responsable, plazo: edit.plazo, avance: Number(edit.avance), fechaCierre: Number(edit.avance) >= 100 ? (h.fechaCierre || hoy) : null });
-      h.adjuntos = [...(h.adjuntos || []), ...registrarAdjuntos(d, 'hallazgos', h.id, items)];
+      h.adjuntos = [...(h.adjuntos || []), ...registrarAdjuntos(d, 'hallazgos', h.id, items, h.sede)];
     }, Number(edit.avance) >= 100 ? `Hallazgo ${edit.id} cerrado` : `Avance de ${edit.id} actualizado`);
     setGuardando(false);
     setArchivosEdit([]);
@@ -172,7 +172,7 @@ export default function Hallazgos() {
               </div>
             </>
           )}
-          <SelectorAdjuntos seccion="hallazgos" nuevos={archivosNuevo} setNuevos={setArchivosNuevo} etiqueta="Fotos o documentos del hallazgo" />
+          <SelectorAdjuntos seccion="hallazgos" sede={nuevo.sede} nuevos={archivosNuevo} setNuevos={setArchivosNuevo} etiqueta="Fotos o documentos del hallazgo" />
           {nuevo.riesgo === 'Alto' && <p className="note"><AlertTriangle size={15} /> Riesgo alto: plazo de 3 días y aviso inmediato al líder HSE.</p>}
         </Modal>
       )}
@@ -191,7 +191,7 @@ export default function Hallazgos() {
           </Field>
           <span className="lbl-up">Evidencias registradas</span>
           <ListaAdjuntos ids={edit.adjuntos} legado={edit.evidencia} vacio="Aún no hay evidencias." />
-          <SelectorAdjuntos seccion="hallazgos" nuevos={archivosEdit} setNuevos={setArchivosEdit} etiqueta="Agregar evidencia (foto o documento)" />
+          <SelectorAdjuntos seccion="hallazgos" sede={edit.sede} nuevos={archivosEdit} setNuevos={setArchivosEdit} etiqueta="Agregar evidencia (foto o documento)" />
         </Modal>
       )}
       {evid && <EvidenciasModal seccion="hallazgos" coleccion="hallazgos" registro={evid} titulo={`Evidencias · ${evid.id}`} onClose={() => setEvid(null)} />}

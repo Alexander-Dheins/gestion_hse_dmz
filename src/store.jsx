@@ -11,10 +11,26 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === 3) { parsed.vinculos = parsed.vinculos || {}; return parsed; }
+      if (parsed && parsed.version === 3) { parsed.vinculos = parsed.vinculos || {}; return asegurarCarpetasSede(parsed); }
     }
   } catch { /* sin almacenamiento */ }
-  return buildSeed();
+  return asegurarCarpetasSede(buildSeed());
+}
+
+// Cada sede (unidad minera o taller) tiene su propio repositorio de archivos
+const SUB_SEDE = { um: ['Estándares y requisitos de la unidad', 'Reportes diarios', 'Paradas', 'Inspecciones y hallazgos'], taller: ['Estándares y requisitos del taller', 'Reportes diarios', 'Inspecciones y hallazgos'] };
+export function asegurarCarpetasSede(db) {
+  db.unidades.forEach((u) => {
+    if (db.carpetas.some((c) => c.unidad === u.id)) return;
+    const base = 'sede-' + u.id;
+    db.carpetas.push({ id: base, nombre: u.nombre, parentId: 'f02', acl: { lider: 'admin' }, usuarios: {}, unidad: u.id });
+    (SUB_SEDE[u.tipo] || SUB_SEDE.um).forEach((nom, i) => db.carpetas.push({ id: `${base}-${i}`, nombre: nom, parentId: base, acl: null, usuarios: {}, unidad: null }));
+  });
+  return db;
+}
+export function raizSede(db, sede) {
+  const byId = Object.fromEntries(db.carpetas.map((c) => [c.id, c]));
+  return db.carpetas.find((c) => c.unidad === sede && !byId[c.parentId]?.unidad)?.id || null;
 }
 
 export function StoreProvider({ children }) {
@@ -60,7 +76,7 @@ export function StoreProvider({ children }) {
       window.__toastT = setTimeout(() => setToast(null), 2800);
     };
     const reset = () => {
-      setDb(buildSeed());
+      setDb(asegurarCarpetasSede(buildSeed()));
       notify('Datos de demo restablecidos');
     };
     const todas = user ? ROLES[user.rol].todas : false;

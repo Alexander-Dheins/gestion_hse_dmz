@@ -1,13 +1,13 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Folder, FolderOpen, FileText, FileSpreadsheet, FileImage, File, Presentation, Upload, FolderPlus, Shield, Download, Trash2,
   ChevronRight, ChevronDown, Pencil, History, Search, Lock, Building2, Link2, Eye,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { guardarBlob, leerBlob, borrarBlob, olvidarUrl } from '../lib/blobs.js';
-import { SECCIONES, seccionesDeCarpeta, carpetaDeSeccion, rutaTexto } from '../lib/adjuntos.js';
+import { SECCIONES, seccionesDeCarpeta, carpetaDeSeccion, carpetaPropia, claveVinculo, sedeDeCarpeta, rutaTexto } from '../lib/adjuntos.js';
 import { VisorArchivo } from '../components/Adjuntos.jsx';
-import { useStore, nivelCarpeta, rank, rutaCarpeta, nombreUsuario, nombreUnidad, fmtFecha, NIVELES } from '../store.jsx';
+import { useStore, nivelCarpeta, rank, rutaCarpeta, nombreUsuario, nombreUnidad, fmtFecha, NIVELES, raizSede } from '../store.jsx';
 import { Badge, Card, PageHeader, Modal, Field, Empty } from '../components/ui.jsx';
 import { ROLES } from '../data/seed.js';
 
@@ -25,9 +25,16 @@ const tam = (kb) => (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB');
 const ETQ = { ninguno: 'Sin acceso', ver: 'Ver y descargar', subir: 'Ver y subir', editar: 'Editar', admin: 'Administrar' };
 
 export default function Archivos() {
-  const { db, user, update, notify } = useStore();
+  const { db, user, update, notify, visibleUnits, scopeUnits, setUnidadFiltro } = useStore();
+  // Cada sede tiene su repositorio: se elige con el selector de sedes de arriba
+  const sede = visibleUnits.length === 1 ? visibleUnits[0] : null;
+  const [vistaGeneral, setVistaGeneral] = useState(false);
+  useEffect(() => { setVistaGeneral(false); }, [sede]);
+  const modo = vistaGeneral ? 'general' : sede ? 'sede' : 'inicio';
+  const raiz = modo === 'sede' ? raizSede(db, sede) : 'root';
   const [actual, setActual] = useState('root');
-  const [abiertas, setAbiertas] = useState(() => new Set(['root', 'f02']));
+  const [abiertas, setAbiertas] = useState(() => new Set(['root']));
+  useEffect(() => { if (raiz) { setActual(raiz); setAbiertas(new Set([raiz])); } }, [raiz, modo]);
   const [q, setQ] = useState('');
   const [nuevaCarpeta, setNuevaCarpeta] = useState(null);
   const [renombrar, setRenombrar] = useState(null);
@@ -42,15 +49,19 @@ export default function Archivos() {
     return m;
   }, [db, user]);
   const visible = (id) => rank(nivel[id]) >= rank('ver');
-  const hijos = (id) => db.carpetas.filter((c) => c.parentId === id && visible(c.id)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+  // En el repositorio general no se muestran las carpetas de las sedes (cada una tiene el suyo)
+  const oculta = (c) => modo === 'general' && c.id === 'f02';
+  const hijos = (id) => db.carpetas.filter((c) => c.parentId === id && visible(c.id) && !oculta(c)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
 
   const carpeta = db.carpetas.find((c) => c.id === actual);
   const miNivel = nivel[actual] || 'ninguno';
-  const ruta = rutaCarpeta(db, actual);
+  const rutaCompleta = rutaCarpeta(db, actual);
+  const ruta = rutaCompleta.slice(Math.max(0, rutaCompleta.findIndex((c) => c.id === raiz)));
+  const dentro = (folderId) => { const ids = rutaCarpeta(db, folderId).map((c) => c.id); return ids.includes(raiz) && !(modo === 'general' && ids.includes('f02')); };
   const sub = hijos(actual);
   const archivos = db.archivos.filter((a) => a.folderId === actual).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const resultados = q.trim()
-    ? db.archivos.filter((a) => visible(a.folderId) && a.nombre.toLowerCase().includes(q.toLowerCase()))
+    ? db.archivos.filter((a) => visible(a.folderId) && dentro(a.folderId) && a.nombre.toLowerCase().includes(q.toLowerCase()))
     : null;
 
   const ir = (id) => {
@@ -132,16 +143,26 @@ export default function Archivos() {
 
   return (
     <>
-      <PageHeader title="Repositorio de archivos" subtitle="Directorio compartido tipo servidor: carpetas y subcarpetas en el orden del área, con permisos por rol, unidad o persona." />
+      <PageHeader title={modo === 'sede' ? `Repositorio · ${nombreUnidad(db, sede)}` : modo === 'general' ? 'Repositorio general' : 'Repositorio de archivos'}
+        subtitle={modo === 'sede' ? 'Solo los archivos de esta sede. Cambia de sede con el selector de arriba.' : modo === 'general' ? 'Documentos corporativos que aplican a todas las sedes: gestión SSOMA, procedimientos, capacitaciones, auditorías y formatos.' : 'Cada sede tiene su propio repositorio. Elige una sede (o usa el selector de arriba) o entra al repositorio general.'} />
+      {modo !== 'inicio' && (
+        <div className="repo-switch">
+          {sede && <button className={modo === 'sede' ? 'on' : ''} onClick={() => setVistaGeneral(false)}><Building2 size={15} /> {nombreUnidad(db, sede)}</button>}
+          <button className={modo === 'general' ? 'on' : ''} onClick={() => setVistaGeneral(true)}><Folder size={15} /> Repositorio general</button>
+          {!sede && scopeUnits.length > 1 && <button onClick={() => setVistaGeneral(false)}><ChevronRight size={15} style={{ transform: 'rotate(180deg)' }} /> Todas las sedes</button>}
+        </div>
+      )}
+      {modo === 'inicio' ? <InicioRepos onSede={(id) => setUnidadFiltro(id)} onGeneral={() => setVistaGeneral(true)} /> : (<>
       {nivel.root === 'admin' && (
         <div className="vinc-strip">
-          <span className="lbl-up"><Link2 size={13} /> Carpetas asociadas a secciones del sistema</span>
+          <span className="lbl-up"><Link2 size={13} /> {modo === 'sede' ? `Dónde se guardan los adjuntos de ${nombreUnidad(db, sede)}` : 'Carpetas generales asociadas a secciones'}</span>
           {Object.entries(SECCIONES).map(([k, sct]) => {
-            const f = carpetaDeSeccion(db, k);
+            const f = modo === 'sede' ? carpetaDeSeccion(db, k, sede) : carpetaDeSeccion(db, k);
+            const heredada = modo === 'sede' && f && !carpetaPropia(db, k, sede);
             return (
-              <span key={k} className={`vinc ${f ? 'on' : ''}`}>
+              <span key={k} className={`vinc ${f ? (heredada ? 'gen' : 'on') : ''}`}>
                 <strong>{sct.corto}</strong>
-                {f ? <button className="link" onClick={() => ir(f)}>{rutaTexto(db, f).replace(/^Repositorio SSOMA \/ /, '')}</button> : <span className="muted">Sin asociar · no se pueden subir archivos</span>}
+                {f ? <button className="link" onClick={() => { if (heredada) setVistaGeneral(true); setTimeout(() => ir(f), 0); }}>{rutaTexto(db, f).replace(/^Repositorio SSOMA \/ (02 Unidades mineras \/ )?/, '')}{heredada ? ' (general)' : ''}</button> : <span className="muted">Sin asociar · no se pueden subir archivos</span>}
               </span>
             );
           })}
@@ -149,7 +170,8 @@ export default function Archivos() {
       )}
       <div className="files">
         <aside className="files-tree">
-          <ul className="tree">{visible('root') && <Nodo c={db.carpetas.find((c) => c.id === 'root')} depth={0} />}</ul>
+          <ul className="tree">{raiz && visible(raiz) && <Nodo c={db.carpetas.find((c) => c.id === raiz)} depth={0} />}</ul>
+          {raiz && !visible(raiz) && <p className="muted small" style={{ padding: '6px 12px' }}><Lock size={12} /> No tienes acceso a este repositorio. Pídeselo al administrador.</p>}
         </aside>
         <section className="files-main">
           <div className="files-bar">
@@ -175,10 +197,10 @@ export default function Archivos() {
                 <input ref={fileInput} type="file" multiple hidden onChange={(e) => { subir(e.target.files); e.target.value = ''; }} />
               </>
             )}
-            {miNivel === 'admin' && actual !== 'root' && <button className="btn btn-sm" onClick={() => setRenombrar(carpeta.nombre)}><Pencil size={15} /> Renombrar</button>}
-            {miNivel === 'admin' && actual !== 'root' && <button className="btn btn-sm" onClick={() => setAsociar(true)}><Link2 size={15} /> Asociar a sección</button>}
+            {miNivel === 'admin' && actual !== raiz && <button className="btn btn-sm" onClick={() => setRenombrar(carpeta.nombre)}><Pencil size={15} /> Renombrar</button>}
+            {miNivel === 'admin' && actual !== raiz && <button className="btn btn-sm" onClick={() => setAsociar(true)}><Link2 size={15} /> Asociar a sección</button>}
             {miNivel === 'admin' && <button className="btn btn-sm" onClick={() => setPermisos({ acl: { ...(carpeta.acl || {}) }, usuarios: { ...(carpeta.usuarios || {}) }, nuevoUser: '', nuevoNivel: 'ver' })}><Shield size={15} /> Permisos</button>}
-            {miNivel === 'admin' && actual !== 'root' && <button className="icon-btn" title="Eliminar carpeta vacía" onClick={eliminarCarpeta}><Trash2 size={15} /></button>}
+            {miNivel === 'admin' && actual !== raiz && <button className="icon-btn" title="Eliminar carpeta vacía" onClick={eliminarCarpeta}><Trash2 size={15} /></button>}
           </div>
 
           {seccionesDeCarpeta(db, actual).length > 0 && (
@@ -231,6 +253,7 @@ export default function Archivos() {
         </section>
       </div>
 
+      </>)}
       {nuevaCarpeta !== null && (
         <Modal title="Nueva carpeta" onClose={() => setNuevaCarpeta(null)}
           footer={<><button className="btn" onClick={() => setNuevaCarpeta(null)}>Cancelar</button><button className="btn btn-primary" onClick={crearCarpeta}>Crear</button></>}>
@@ -341,13 +364,15 @@ function PermisosCarpeta({ carpeta, estado, setEstado, onClose }) {
 
 function AsociarSeccion({ carpeta, onClose }) {
   const { db, update } = useStore();
-  const [sel, setSel] = useState(() => Object.fromEntries(Object.keys(SECCIONES).map((k) => [k, db.vinculos?.[k] === carpeta.id])));
+  const sede = sedeDeCarpeta(db, carpeta.id);
+  const [sel, setSel] = useState(() => Object.fromEntries(Object.keys(SECCIONES).map((k) => [k, db.vinculos?.[claveVinculo(k, sede)] === carpeta.id])));
   const guardar = () => {
     update((d) => {
       d.vinculos = d.vinculos || {};
       Object.keys(SECCIONES).forEach((k) => {
-        if (sel[k]) d.vinculos[k] = carpeta.id;
-        else if (d.vinculos[k] === carpeta.id) delete d.vinculos[k];
+        const clave = claveVinculo(k, sede);
+        if (sel[k]) d.vinculos[clave] = carpeta.id;
+        else if (d.vinculos[clave] === carpeta.id) delete d.vinculos[clave];
       });
     }, `Asociaciones de "${carpeta.nombre}" actualizadas`);
     onClose();
@@ -355,9 +380,10 @@ function AsociarSeccion({ carpeta, onClose }) {
   return (
     <Modal title={`Asociar «${carpeta.nombre}» a una sección`} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn btn-primary" onClick={guardar}>Guardar</button></>}>
-      <p className="muted small" style={{ marginTop: 0 }}>Los archivos que se adjunten en la sección se guardarán en esta carpeta, cada registro en su propia subcarpeta. Si una sección no tiene carpeta asociada, nadie puede subir archivos desde ella. Quién puede subir o ver lo decides con los permisos de la carpeta.</p>
+      <p className="note" style={{ marginTop: 0 }}>{sede ? `Carpeta de ${nombreUnidad(db, sede)}: aplica solo a los registros de esta sede.` : 'Carpeta general: la usan las sedes que no tengan su propia carpeta asociada.'}</p>
+      <p className="muted small">Los archivos que se adjunten en la sección se guardarán en esta carpeta, cada registro en su propia subcarpeta. Si una sección no tiene carpeta asociada, nadie puede subir archivos desde ella. Quién puede subir o ver lo decides con los permisos de la carpeta.</p>
       {Object.entries(SECCIONES).map(([k, sct]) => {
-        const otra = carpetaDeSeccion(db, k);
+        const otra = sede ? carpetaPropia(db, k, sede) : carpetaDeSeccion(db, k);
         return (
           <label key={k} className="vinc-opt">
             <input type="checkbox" checked={sel[k]} onChange={(e) => setSel({ ...sel, [k]: e.target.checked })} />
@@ -369,5 +395,45 @@ function AsociarSeccion({ carpeta, onClose }) {
         );
       })}
     </Modal>
+  );
+}
+
+function InicioRepos({ onSede, onGeneral }) {
+  const { db, user, scopeUnits } = useStore();
+  const enSubarbol = (raiz) => {
+    const ids = new Set([raiz]);
+    let n = 0;
+    do { n = ids.size; db.carpetas.forEach((c) => { if (ids.has(c.parentId)) ids.add(c.id); }); } while (ids.size !== n);
+    return ids;
+  };
+  const cuenta = (raiz, excluir) => { const ids = enSubarbol(raiz); if (excluir) enSubarbol(excluir).forEach((i) => ids.delete(i)); return { carpetas: ids.size - 1, archivos: db.archivos.filter((a) => ids.has(a.folderId)).length }; };
+  const gen = cuenta('root', 'f02');
+  const grupos = [['Talleres DMZ', 'taller'], ['Unidades mineras', 'um']].map(([titulo, tipo]) => [titulo, db.unidades.filter((u) => scopeUnits.includes(u.id) && (u.tipo || 'um') === tipo)]);
+  const Tarjeta = ({ onClick, icono, titulo, sub, nivel }) => (
+    <button className="repo-card" onClick={onClick} disabled={rank(nivel) < rank('ver')}>
+      {icono}
+      <span className="grow"><strong>{titulo}</strong><span className="muted small">{rank(nivel) < rank('ver') ? 'Sin acceso' : sub}</span></span>
+      <ChevronRight size={16} className="muted" />
+    </button>
+  );
+  return (
+    <>
+      <h3 className="repo-h">Corporativo</h3>
+      <div className="repo-grid">
+        <Tarjeta onClick={onGeneral} icono={<FolderOpen size={22} className="ic-folder" />} titulo="Repositorio general" sub={`${gen.carpetas} carpetas · ${gen.archivos} archivos`} nivel={nivelCarpeta(db, user, 'root')} />
+      </div>
+      {grupos.map(([titulo, sedes]) => sedes.length > 0 && (
+        <div key={titulo}>
+          <h3 className="repo-h">{titulo}</h3>
+          <div className="repo-grid">
+            {sedes.map((u) => {
+              const r = raizSede(db, u.id);
+              const c = r ? cuenta(r) : { carpetas: 0, archivos: 0 };
+              return <Tarjeta key={u.id} onClick={() => onSede(u.id)} icono={<Building2 size={22} className="ic-folder" />} titulo={u.nombre} sub={`${c.carpetas} carpetas · ${c.archivos} archivos`} nivel={r ? nivelCarpeta(db, user, r) : 'ninguno'} />;
+            })}
+          </div>
+        </div>
+      ))}
+    </>
   );
 }

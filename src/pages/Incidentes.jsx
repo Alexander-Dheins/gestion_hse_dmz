@@ -49,7 +49,7 @@ export default function Incidentes() {
     };
     setGuardando(true);
     const items = await subirAdjuntos(archivos, user);
-    update((d) => { d.incidentes.push({ ...rec, adjuntos: registrarAdjuntos(d, 'incidentes', rec.id, items) }); }, `${claseDe(rec.clase).nombre} reportado${items.length ? ` con ${items.length} archivo(s)` : ''} · se notificó al líder HSE y a la unidad`);
+    update((d) => { d.incidentes.push({ ...rec, adjuntos: registrarAdjuntos(d, 'incidentes', rec.id, items, rec.unidad) }); }, `${claseDe(rec.clase).nombre} reportado${items.length ? ` con ${items.length} archivo(s)` : ''} · se notificó al líder HSE y a la unidad`);
     setGuardando(false);
     setArchivos([]);
     setNuevo(null);
@@ -148,7 +148,7 @@ export default function Incidentes() {
               </div>
             </>
           )}
-          <SelectorAdjuntos seccion="incidentes" nuevos={archivos} setNuevos={setArchivos} etiqueta="Fotos, videos o documentos del evento" />
+          <SelectorAdjuntos seccion="incidentes" sede={nuevo.unidad} nuevos={archivos} setNuevos={setArchivos} etiqueta="Fotos, videos o documentos del evento" />
           <p className="muted small">{claseDe(nuevo.clase).registrable ? 'Evento registrable: suma al TRIR.' : 'Evento no registrable: no suma al TRIR.'} {['LTI', 'FAT'].includes(nuevo.clase) ? 'Además suma al IF y reinicia el contador de días sin LTI.' : ''}</p>
         </Modal>
       )}

@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Building2, Wrench, FileSignature, Grid3x3, ClipboardCheck, AlertTriangle, ListChecks,
+  LayoutDashboard, Building2, FileSignature, Grid3x3, ClipboardCheck, AlertTriangle, ListChecks,
   Users, GraduationCap, FolderTree, FileText, ShieldCheck, HeartPulse, Leaf, Award, LogOut, RotateCcw, Menu, FileStack, LayoutGrid,
   FileWarning, BarChart3, FileBarChart, Network,
 } from 'lucide-react';
@@ -18,7 +18,6 @@ export const NAV = [
     { to: '/unidades', label: 'Unidades mineras', icon: Building2, roles: STAFF },
   ] },
   { grupo: 'Operación HSE', items: [
-    { to: '/paradas', label: 'Paradas de planta', icon: Wrench, roles: STAFF },
     { to: '/permisos', label: 'Permisos de alto riesgo', icon: FileSignature, roles: ALL },
     { to: '/iperc', label: 'IPERC', icon: Grid3x3, roles: ALL },
     { to: '/inspecciones', label: 'Inspecciones', icon: ClipboardCheck, roles: ALL },

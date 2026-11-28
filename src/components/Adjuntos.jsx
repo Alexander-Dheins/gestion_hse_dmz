@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, FileSpreadsheet, File, Film, Lock, Paperclip, Plus, X, Download, FolderOpen, Link2, Upload } from 'lucide-react';
-import { useStore, fmtFecha, nombreUsuario } from '../store.jsx';
+import { useStore, fmtFecha, nombreUsuario, nombreUnidad } from '../store.jsx';
 import { Modal } from './ui.jsx';
 import { urlDe } from '../lib/blobs.js';
 import { SECCIONES, MAX_MB, estadoSubida, puedeVer, esImagen, esPdf, esVideo, extDe, rutaTexto, prepararAdjuntos, registrarAdjuntos } from '../lib/adjuntos.js';
@@ -83,14 +83,14 @@ export function VisorArchivo({ archivo, file, onClose }) {
 }
 
 // Aviso cuando no se puede subir en la sección
-function AvisoSubida({ seccion, est }) {
+function AvisoSubida({ seccion, est, sede }) {
   const { db } = useStore();
   if (est.ok) return null;
   if (est.motivo === 'sin-carpeta') {
     return (
       <p className="adj-aviso"><Link2 size={14} />
         {est.esAdmin
-          ? <span>«{SECCIONES[seccion].corto}» aún no tiene una carpeta del repositorio asociada, por eso no se pueden subir archivos. <Link to="/archivos">Asóciala en el repositorio</Link> (botón «Asociar a sección»).</span>
+          ? <span>«{SECCIONES[seccion].corto}» aún no tiene una carpeta del repositorio asociada{sede ? ` para ${nombreUnidad(db, sede)}` : ''}, por eso no se pueden subir archivos. <Link to="/archivos">Asóciala en el repositorio</Link> (botón «Asociar a sección»).</span>
           : <span>Aún no se pueden adjuntar archivos: el administrador debe asociar una carpeta del repositorio a «{SECCIONES[seccion].corto}».</span>}
       </p>
     );
@@ -118,9 +118,9 @@ export function ListaAdjuntos({ ids = [], legado, vacio = 'Sin archivos adjuntos
 }
 
 // Selector de archivos nuevos con vista previa, sujeto a la carpeta asociada
-export function SelectorAdjuntos({ seccion, nuevos, setNuevos, etiqueta = 'Adjuntar fotos o documentos' }) {
+export function SelectorAdjuntos({ seccion, sede, nuevos, setNuevos, etiqueta = 'Adjuntar fotos o documentos' }) {
   const { db, user, notify } = useStore();
-  const est = estadoSubida(db, user, seccion);
+  const est = estadoSubida(db, user, seccion, sede);
   const input = useRef(null);
   const [ver, setVer] = useState(null);
   const agregar = (files) => {
@@ -134,7 +134,7 @@ export function SelectorAdjuntos({ seccion, nuevos, setNuevos, etiqueta = 'Adjun
         <span className="lbl-up"><Paperclip size={13} /> {etiqueta}</span>
         {est.ok && <span className="muted small">Se guardan en «{rutaTexto(db, est.carpeta)}»</span>}
       </div>
-      <AvisoSubida seccion={seccion} est={est} />
+      <AvisoSubida seccion={seccion} est={est} sede={sede} />
       {est.ok && (
         <div className="adj-grid" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); agregar(e.dataTransfer.files); }}>
           {nuevos.map((f, i) => (
@@ -161,13 +161,14 @@ export function EvidenciasModal({ seccion, coleccion, registro, titulo, onClose 
   const [nuevos, setNuevos] = useState([]);
   const [subiendo, setSubiendo] = useState(false);
   const actual = db[coleccion].find((x) => x.id === registro.id) || registro;
-  const est = estadoSubida(db, user, seccion);
+  const sede = registro.sede || registro.unidad;
+  const est = estadoSubida(db, user, seccion, sede);
   const guardar = async () => {
     setSubiendo(true);
     const items = await subirAdjuntos(nuevos, user);
     update((d) => {
       const r = d[coleccion].find((x) => x.id === registro.id);
-      r.adjuntos = [...(r.adjuntos || []), ...registrarAdjuntos(d, seccion, registro.id, items)];
+      r.adjuntos = [...(r.adjuntos || []), ...registrarAdjuntos(d, seccion, registro.id, items, sede)];
     }, `${items.length} archivo(s) adjuntado(s) a ${registro.id} y guardado(s) en el repositorio`);
     setNuevos([]);
     setSubiendo(false);
@@ -178,7 +179,7 @@ export function EvidenciasModal({ seccion, coleccion, registro, titulo, onClose 
       <span className="lbl-up">Archivos adjuntos</span>
       <ListaAdjuntos ids={actual.adjuntos} legado={actual.evidencia} />
       <hr className="sep" />
-      <SelectorAdjuntos seccion={seccion} nuevos={nuevos} setNuevos={setNuevos} etiqueta="Agregar archivos" />
+      <SelectorAdjuntos seccion={seccion} sede={sede} nuevos={nuevos} setNuevos={setNuevos} etiqueta="Agregar archivos" />
     </Modal>
   );
 }

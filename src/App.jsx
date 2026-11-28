@@ -5,7 +5,6 @@ import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import UnidadDetalle from './pages/UnidadDetalle.jsx';
 import Unidades from './pages/Unidades.jsx';
-import Paradas from './pages/Paradas.jsx';
 import ParadaDetalle from './pages/ParadaDetalle.jsx';
 import Permisos from './pages/Permisos.jsx';
 import PermisoDetalle from './pages/PermisoDetalle.jsx';
@@ -37,7 +36,7 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="unidades" element={<Unidades />} />
         <Route path="unidades/:id" element={<UnidadDetalle />} />
-        <Route path="paradas" element={<Paradas />} />
+        <Route path="paradas" element={<Navigate to="/unidades" replace />} />
         <Route path="paradas/:id" element={<ParadaDetalle />} />
         <Route path="permisos" element={<Permisos />} />
         <Route path="permisos/:id" element={<PermisoDetalle />} />
