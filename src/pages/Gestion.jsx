@@ -36,9 +36,9 @@ export default function Gestion() {
 
   return (
     <>
-      <PageHeader title="PASSO, comité y auditorías" subtitle="La gestión del sistema: programa anual, comité SSO, requisitos legales, auditorías y gestión del cambio." />
+      <PageHeader title="PASSO, comité y auditorías" subtitle="La gestión del sistema: programa anual, comité SSO y auditorías." />
       <div className="tabs">
-        {[['passo', 'Programa anual (PASSO)'], ['comite', 'Comité SSO'], ['legal', 'Requisitos legales'], ['auditorias', 'Auditorías'], ['cambio', 'Gestión del cambio']].map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {[['passo', 'Programa anual (PASSO)'], ['comite', 'Comité SSO'], ['auditorias', 'Auditorías']].map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
       {tab === 'passo' && (
