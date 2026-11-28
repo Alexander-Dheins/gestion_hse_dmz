@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { Plus, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { estadoHallazgo, hoyIso } from '../lib/sgsst.js';
+import UnidadDetalle from './UnidadDetalle.jsx';
 import { useStore, acreditacion } from '../store.jsx';
 import { Card, PageHeader, Modal, Field, Badge } from '../components/ui.jsx';
 
 export default function Unidades() {
-  const { db, user, scopeUnits, update } = useStore();
+  const { db, user, scopeUnits, visibleUnits, update } = useStore();
   const [nueva, setNueva] = useState(null);
+  // Con una sede elegida en el selector, se muestra directamente esa sede
+  if (visibleUnits.length === 1) return <UnidadDetalle sedeId={visibleUnits[0]} />;
   const unidades = db.unidades.filter((u) => scopeUnits.includes(u.id) && u.tipo !== 'taller');
 
   const guardar = () => {

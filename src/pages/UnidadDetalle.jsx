@@ -6,13 +6,17 @@ import { Card, PageHeader, Stat, Progress, Badge, Empty } from '../components/ui
 import { estadoHallazgo, hoyIso } from '../lib/sgsst.js';
 import { TablaParadas, NuevaParada, categoriaDe, CATEGORIAS_PARADA } from './Paradas.jsx';
 
-export default function UnidadDetalle() {
-  const { id } = useParams();
-  const { db, user, scopeUnits } = useStore();
+export default function UnidadDetalle({ sedeId }) {
+  const params = useParams();
+  const { db, user, scopeUnits, visibleUnits, setUnidadFiltro } = useStore();
+  // Si se elige una sede en el selector de arriba, la página muestra esa sede
+  const elegida = visibleUnits.length === 1 ? visibleUnits[0] : null;
+  const id = sedeId || params.id;
   const [estado, setEstado] = useState('todas');
   const [cat, setCat] = useState('');
   const [nueva, setNueva] = useState(false);
   const u = db.unidades.find((x) => x.id === id);
+  if (!sedeId && elegida && elegida !== params.id) return <Navigate to={`/unidades/${elegida}`} replace />;
   if (!u || !scopeUnits.includes(id)) return <Navigate to="/unidades" replace />;
 
   const hoy = hoyIso();
@@ -28,7 +32,7 @@ export default function UnidadDetalle() {
 
   return (
     <>
-      <Link to="/unidades" className="back"><ArrowLeft size={16} /> Unidades mineras</Link>
+      {scopeUnits.length > 1 && <Link to="/unidades" className="back" onClick={() => setUnidadFiltro('todas')}><ArrowLeft size={16} /> Todas las sedes</Link>}
       <PageHeader title={u.nombre} subtitle={`${u.titular} · ${u.planta} · ${u.region}`}
         actions={can(user, 'parada.crear') && <button className="btn btn-primary" onClick={() => setNueva(true)}><Plus size={16} /> Planificar parada o proyecto</button>} />
 
@@ -36,7 +40,7 @@ export default function UnidadDetalle() {
         <Stat label="Paradas en curso" value={enCurso.length} hint={enCurso.length ? `Avance promedio ${Math.round(enCurso.reduce((s, p) => s + p.avance, 0) / enCurso.length)}%` : 'Ninguna en ejecución'} tone={enCurso.length ? 'warn' : ''} />
         <Stat label="Planificadas" value={proximas.length} hint={proximas[0] ? `Próxima: ${fmtFecha(proximas[0].inicio)}` : 'Sin programación'} />
         <Stat label="Cerradas en el año" value={cerradas.length} tone="ok" />
-        <Stat label="Personal de la unidad" value={pers.length} hint={`${bloq} bloqueados para ingresar`} tone={bloq ? 'warn' : 'ok'} />
+        <Stat label="Personal de la sede" value={pers.length} hint={`${bloq} bloqueados para ingresar`} tone={bloq ? 'warn' : 'ok'} />
         <Stat label="Hallazgos abiertos" value={hzAbiertos} hint={`${eventos} eventos en el año`} tone={hzAbiertos ? 'warn' : 'ok'} />
       </div>
 
@@ -53,7 +57,7 @@ export default function UnidadDetalle() {
         </div>
       )}
 
-      <Card title="Paradas (PDP) y proyectos de la unidad">
+      <Card title="Paradas (PDP) y proyectos de la sede">
         <div className="toolbar" style={{ marginTop: 0 }}>
           <div className="tabs" style={{ margin: 0 }}>
             {['todas', 'En curso', 'Planificada', 'Cerrada'].map((t) => (
@@ -65,12 +69,12 @@ export default function UnidadDetalle() {
           <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Tipo"><option value="">Todos los tipos</option>{CATEGORIAS_PARADA.map((c) => <option key={c}>{c}</option>)}</select>
         </div>
         {todas.length === 0
-          ? <Empty>Esta unidad aún no tiene paradas ni proyectos registrados.</Empty>
+          ? <Empty>Esta sede aún no tiene paradas ni proyectos registrados.</Empty>
           : <TablaParadas lista={lista} mostrarUnidad={false} />}
       </Card>
 
       <div className="grid-2">
-        <Card title="Datos de la unidad">
+        <Card title="Datos de la sede">
           <dl className="dl">
             <dt>Titular</dt><dd>{u.titular}</dd>
             <dt>Planta</dt><dd>{u.planta}</dd>
