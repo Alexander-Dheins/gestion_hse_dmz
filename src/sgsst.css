@@ -295,3 +295,6 @@ td.pg-c { border: 2px solid #fff; }
 .link-btn:hover { text-decoration: underline; }
 .chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13.5px; }
 .matriz td:first-child{min-width:190px}
+.par-sel { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 0 14px; }
+@media (max-width: 640px) { .par-sel { grid-template-columns: 1fr; } }
+.par-tag { display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 600; color: #1d5fa8; background: #eef4fb; border-radius: 999px; padding: 1px 8px; }

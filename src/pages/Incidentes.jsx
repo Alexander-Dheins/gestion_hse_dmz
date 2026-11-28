@@ -9,6 +9,7 @@ import { CLASES_EVENTO, AREAS_EVENTO, PARTES_CUERPO, GRUPOS_EDAD, ANTIGUEDADES, 
 import { clase as claseDe, indicadores, diasSinLti, rango } from '../lib/sgsst.js';
 import { COLOR_CLASE } from '../components/charts.jsx';
 import PanelEventos from './eventos/PanelEventos.jsx';
+import SelectorParada from '../components/SelectorParada.jsx';
 import { SelectorAdjuntos, EvidenciasModal, BotonAdjuntos, subirAdjuntos, registrarAdjuntos } from '../components/Adjuntos.jsx';
 
 const TONO_GRUPO = { lesion: 'bad', incidente: 'warn', enfermedad: 'info', otro: 'muted' };
@@ -103,7 +104,7 @@ export default function Incidentes() {
                         <td><strong>{x.id}</strong></td>
                         <td><span className="ev-clase"><i style={{ background: COLOR_CLASE[x.clase] }} />{x.clase}</span><div className="muted small">{c.nombre.replace(/ \(.*\)/, '')}</div></td>
                         <td>{x.descripcion}<div className="muted small">Reportó {nombreUsuario(db, x.reportadoPor)}{x.causaRaiz ? ` · Causa raíz: ${x.causaRaiz}` : ''}</div></td>
-                        <td>{nombreUnidad(db, x.unidad)}<div className="muted small">{x.area || '—'} · turno {x.turno?.toLowerCase() || '—'}</div></td>
+                        <td>{nombreUnidad(db, x.unidad)}<div className="muted small">{x.area || '—'} · turno {x.turno?.toLowerCase() || '—'}</div>{x.paradaId && <div className="par-tag">{x.paradaId}</div>}</td>
                         <td className="nowrap">{fmtFecha(x.fecha)}</td>
                         <td className="center">{x.diasPerdidos || 0}</td>
                         <td><Badge tone={x.estado === 'Cerrado' ? 'ok' : TONO_GRUPO[c.grupo]}>{x.estado}</Badge></td>
@@ -128,13 +129,8 @@ export default function Incidentes() {
             <Field label="Fecha"><input type="date" value={nuevo.fecha} max={hoy()} onChange={(e) => setNuevo({ ...nuevo, fecha: e.target.value })} /></Field>
             <Field label="Área"><select value={nuevo.area} onChange={(e) => setNuevo({ ...nuevo, area: e.target.value })}>{AREAS_EVENTO.map((a) => <option key={a}>{a}</option>)}</select></Field>
             <Field label="Turno"><select value={nuevo.turno} onChange={(e) => setNuevo({ ...nuevo, turno: e.target.value })}>{TURNOS.map((a) => <option key={a}>{a}</option>)}</select></Field>
-            <Field label="Parada (opcional)">
-              <select value={nuevo.paradaId} onChange={(e) => setNuevo({ ...nuevo, paradaId: e.target.value })}>
-                <option value="">Sin parada</option>
-                {db.paradas.filter((p) => p.unidad === nuevo.unidad).map((p) => <option key={p.id} value={p.id}>{p.id} · {p.equipo}</option>)}
-              </select>
-            </Field>
           </div>
+          <SelectorParada unidad={nuevo.unidad} value={nuevo.paradaId} onChange={(v) => setNuevo({ ...nuevo, paradaId: v })} />
           <Field label="¿Qué pasó?"><textarea rows={3} value={nuevo.descripcion} onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })} placeholder="Describe el evento, lugar y personas involucradas" /></Field>
           {lesion && (
             <>

@@ -4,6 +4,7 @@ import { useStore, can, nombreUnidad, nombreUsuario, fmtFecha, acreditacion, nex
 import { Badge, Card, PageHeader, Modal, Field, Empty } from '../components/ui.jsx';
 import { FormatoModal } from '../components/Formato.jsx';
 import { fmtIpercBase, fmtIpercContinuo } from '../formatos.jsx';
+import SelectorParada from '../components/SelectorParada.jsx';
 
 const nivel = (p, s) => {
   const v = p * s;
@@ -149,14 +150,9 @@ export default function Iperc() {
           footer={<><span className="muted small grow">Al guardar se genera el formato DMZ-SSO-F-02 para imprimir o enviar a la unidad.</span><button className="btn" onClick={() => setNuevo(null)}>Cancelar</button><button className="btn btn-primary" onClick={guardarContinuo}><FileText size={15} /> Guardar y generar formato</button></>}>
           <div className="form-3">
             <Field label="Unidad"><select value={nuevo.unidad} onChange={(e) => setNuevo({ ...nuevo, unidad: e.target.value, paradaId: '', trabajadores: [] })} disabled={!!user.unidad}>{visibleUnits.map((u) => <option key={u} value={u}>{nombreUnidad(db, u)}</option>)}</select></Field>
-            <Field label="Parada">
-              <select value={nuevo.paradaId} onChange={(e) => { const p = db.paradas.find((x) => x.id === e.target.value); setNuevo({ ...nuevo, paradaId: e.target.value, area: p ? `Planta – ${p.equipo}` : nuevo.area }); }}>
-                <option value="">Sin parada</option>
-                {db.paradas.filter((p) => p.unidad === nuevo.unidad && p.estado !== 'Cerrada').map((p) => <option key={p.id} value={p.id}>{p.id} · {p.equipo}</option>)}
-              </select>
-            </Field>
             <Field label="Hora de inicio"><input type="time" value={nuevo.hora} onChange={(e) => setNuevo({ ...nuevo, hora: e.target.value })} /></Field>
           </div>
+          <SelectorParada unidad={nuevo.unidad} value={nuevo.paradaId} onChange={(v) => { const p = db.paradas.find((x) => x.id === v); setNuevo({ ...nuevo, paradaId: v, area: p ? `Planta – ${p.equipo}` : nuevo.area }); }} />
           <div className="form-2">
             <Field label="Área / lugar"><input value={nuevo.area} onChange={(e) => setNuevo({ ...nuevo, area: e.target.value })} /></Field>
             <Field label="Tarea a realizar"><input value={nuevo.tarea} onChange={(e) => setNuevo({ ...nuevo, tarea: e.target.value })} placeholder="Ej.: Ajuste de pernos de lainas" /></Field>

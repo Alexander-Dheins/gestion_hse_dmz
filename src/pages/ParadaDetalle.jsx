@@ -17,6 +17,7 @@ export default function ParadaDetalle() {
   const permisos = db.permisos.filter((x) => x.paradaId === p.id);
   const insp = db.inspecciones.filter((x) => x.paradaId === p.id);
   const inc = db.incidentes.filter((x) => x.paradaId === p.id);
+  const hz = (db.hallazgos || []).filter((x) => x.paradaId === p.id);
   const disponibles = db.personal.filter((w) => w.unidad === p.unidad && !p.cuadrilla.includes(w.id));
   const puedeCheck = can(user, 'parada.checklist');
   const puedeEditar = can(user, 'parada.crear') || user.rol === 'lider';
@@ -123,8 +124,14 @@ export default function ParadaDetalle() {
             </Link>
           ))}
         </Card>
-        <Card title="Inspecciones e incidentes">
-          {insp.length + inc.length === 0 && <Empty>Sin registros.</Empty>}
+        <Card title="Inspecciones, hallazgos y eventos">
+          {insp.length + inc.length + hz.length === 0 && <Empty>Sin registros.</Empty>}
+          {hz.map((x) => (
+            <div key={x.id} className="row-link static">
+              <div className="grow"><strong>{x.id} · {x.clasificacion} · riesgo {x.riesgo.toLowerCase()}</strong><span className="muted small">{x.descripcion}</span></div>
+              <Badge>{x.avance >= 100 ? 'Cerrado' : `${x.avance}%`}</Badge>
+            </div>
+          ))}
           {insp.map((x) => (
             <div key={x.id} className="row-link static">
               <div className="grow"><strong>{x.id} · {x.tipo}</strong><span className="muted small">{fmtFecha(x.fecha)} · {x.cumplimiento}% cumplimiento</span></div>

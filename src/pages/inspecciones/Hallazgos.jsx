@@ -6,6 +6,7 @@ import { ACTOS, CONDICIONES } from '../../data/catalogos.js';
 import { RIESGOS, TIPOS_INSPECCION, MESES, ANIO } from '../../data/seed3.js';
 import { estadoHallazgo, diasRetraso, rangoAntiguedad, recurrencias, kpisHallazgos, TONO_HZ, ESTADOS_HZ, hoyIso, mesDe } from '../../lib/sgsst.js';
 import ImportarHallazgos from './ImportarHallazgos.jsx';
+import SelectorParada from '../../components/SelectorParada.jsx';
 import { SelectorAdjuntos, ListaAdjuntos, EvidenciasModal, BotonAdjuntos, subirAdjuntos, registrarAdjuntos } from '../../components/Adjuntos.jsx';
 
 const TONO_RIESGO = { Alto: 'bad', Medio: 'warn', Bajo: 'muted' };
@@ -51,11 +52,11 @@ export default function Hallazgos() {
 
   const abrir = () => {
     const s = visibleUnits.find((u) => u.startsWith('T')) || visibleUnits[0];
-    setNuevo({ fecha: hoy, sede: s, area: '', tipoInspeccion: user.rol === 'trabajador' ? 'Inopinada' : 'Planeada', inspector: user.nombre, clasificacion: 'Condición', subtipo: CONDICIONES[0], descripcion: '', riesgo: 'Medio', accion: '', responsable: '', plazo: plazoSugerido(hoy, 'Medio') });
+    setNuevo({ fecha: hoy, sede: s, paradaId: db.paradas.find((p) => p.unidad === s && p.estado === 'En curso')?.id || '', area: '', tipoInspeccion: user.rol === 'trabajador' ? 'Inopinada' : 'Planeada', inspector: user.nombre, clasificacion: 'Condición', subtipo: CONDICIONES[0], descripcion: '', riesgo: 'Medio', accion: '', responsable: '', plazo: plazoSugerido(hoy, 'Medio') });
   };
   const guardar = async () => {
     const n = db.hallazgos.filter((h) => h.id.startsWith(`HZ-${ANIO}`)).length + 1;
-    const rec = { ...nuevo, id: `HZ-${ANIO}-${String(n).padStart(3, '0')}`, avance: 0, fechaCierre: null, evidencia: null };
+    const rec = { ...nuevo, paradaId: nuevo.paradaId || null, id: `HZ-${ANIO}-${String(n).padStart(3, '0')}`, avance: 0, fechaCierre: null, evidencia: null };
     setGuardando(true);
     const items = await subirAdjuntos(archivosNuevo, user);
     update((d) => { d.hallazgos.push({ ...rec, adjuntos: registrarAdjuntos(d, 'hallazgos', rec.id, items, rec.sede) }); }, `Hallazgo ${rec.id} registrado${items.length ? ` con ${items.length} archivo(s)` : ''}${nuevo.riesgo === 'Alto' ? ' · alerta de riesgo alto enviada al líder HSE' : ''}`);
@@ -129,7 +130,7 @@ export default function Hallazgos() {
                 return (
                   <tr key={h.id}>
                     <td className="nowrap"><strong>{h.id}</strong><div className="muted small">{fmtFecha(h.fecha)} · {h.tipoInspeccion}</div></td>
-                    <td>{nombreUnidad(db, h.sede)}<div className="muted small">{h.area}</div></td>
+                    <td>{nombreUnidad(db, h.sede)}<div className="muted small">{h.area}</div>{h.paradaId && <div className="par-tag">{h.paradaId}</div>}</td>
                     <td>{h.descripcion}<div className="hz-tags"><span className={`hz-clas ${h.clasificacion === 'Acto' ? 'acto' : ''}`}>{h.clasificacion}</span><span className="muted small">{h.subtipo}</span>{esRec(h) && <span className="hz-rec" title="Mismo tipo de hallazgo 3 o más veces en esta sede"><Repeat size={11} /> Recurrente</span>}</div></td>
                     <td><Badge tone={TONO_RIESGO[h.riesgo]}>{h.riesgo}</Badge></td>
                     <td>{h.accion ? h.accion : <span className="cell-err"><AlertTriangle size={12} /> Sin plan de acción</span>}<div className="muted small">{h.responsable}</div></td>
@@ -152,7 +153,7 @@ export default function Hallazgos() {
           footer={<><button className="btn" onClick={() => { setNuevo(null); setArchivosNuevo([]); }}>Cancelar</button><button className="btn btn-primary" disabled={!okNuevo || guardando} onClick={guardar}>{guardando ? 'Guardando…' : 'Registrar'}</button></>}>
           <div className="form-3">
             <Field label="Fecha"><input type="date" value={nuevo.fecha} max={hoy} onChange={(e) => setNuevo({ ...nuevo, fecha: e.target.value, plazo: plazoSugerido(e.target.value, nuevo.riesgo) })} /></Field>
-            <Field label="Sede"><select value={nuevo.sede} onChange={(e) => setNuevo({ ...nuevo, sede: e.target.value })}>{visibleUnits.map((u) => <option key={u} value={u}>{nombreUnidad(db, u)}</option>)}</select></Field>
+            <Field label="Sede"><select value={nuevo.sede} onChange={(e) => setNuevo({ ...nuevo, sede: e.target.value, paradaId: db.paradas.find((p) => p.unidad === e.target.value && p.estado === 'En curso')?.id || '' })}>{visibleUnits.map((u) => <option key={u} value={u}>{nombreUnidad(db, u)}</option>)}</select></Field>
             <Field label="Ubicación detallada"><input value={nuevo.area} onChange={(e) => setNuevo({ ...nuevo, area: e.target.value })} placeholder="Ej.: zona de soldadura" /></Field>
             <Field label="Tipo de inspección"><select value={nuevo.tipoInspeccion} onChange={(e) => setNuevo({ ...nuevo, tipoInspeccion: e.target.value })}>{TIPOS_INSPECCION.map((t) => <option key={t}>{t}</option>)}</select></Field>
             <Field label="Clasificación">
@@ -162,6 +163,7 @@ export default function Hallazgos() {
               <div className="seg">{RIESGOS.map((r) => <button key={r} className={nuevo.riesgo === r ? `on ${r === 'Alto' ? 'no' : ''}` : ''} onClick={() => setNuevo({ ...nuevo, riesgo: r, plazo: plazoSugerido(nuevo.fecha, r) })}>{r}</button>)}</div>
             </Field>
           </div>
+          <SelectorParada unidad={nuevo.sede} value={nuevo.paradaId} onChange={(v) => setNuevo({ ...nuevo, paradaId: v })} />
           <Field label="Tipo de acto / condición"><select value={nuevo.subtipo} onChange={(e) => setNuevo({ ...nuevo, subtipo: e.target.value })}>{(nuevo.clasificacion === 'Acto' ? ACTOS : CONDICIONES).map((t) => <option key={t}>{t}</option>)}</select></Field>
           <Field label="Descripción del hallazgo"><textarea rows={3} value={nuevo.descripcion} onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })} placeholder="Qué se observó y dónde" /></Field>
           {user.rol !== 'trabajador' && (

@@ -4,20 +4,24 @@ import { Plus } from 'lucide-react';
 import { useStore, can, fmtFecha, nombreUnidad, puedeFirmar, hoy } from '../store.jsx';
 import { Badge, Card, PageHeader, Modal, Field, Empty } from '../components/ui.jsx';
 import { TIPOS_PERMISO, FLUJO_FIRMAS, ETIQUETA_FIRMA } from '../data/seed.js';
+import SelectorParada from '../components/SelectorParada.jsx';
 
 export default function Permisos() {
-  const { db, user, inScope, update } = useStore();
+  const { db, user, inScope, visibleUnits, update } = useStore();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const [filtro, setFiltro] = useState('todos');
   const [nuevo, setNuevo] = useState(null);
 
-  const paradasAbiertas = db.paradas.filter((p) => inScope(p.unidad) && p.estado !== 'Cerrada');
+  const umsPermiso = visibleUnits.filter((u) => db.unidades.find((x) => x.id === u)?.tipo !== 'taller');
+  const abrirNuevo = (paradaId) => {
+    const par = db.paradas.find((p) => p.id === paradaId) || db.paradas.find((p) => inScope(p.unidad) && p.estado === 'En curso');
+    setNuevo({ tipo: 'EC', unidad: par?.unidad || umsPermiso[0], paradaId: par?.id || '', tarea: '', fecha: hoy() });
+  };
 
   useEffect(() => {
     if (params.get('nuevo') && can(user, 'permiso.crear')) {
-      const par = params.get('parada') || paradasAbiertas[0]?.id || '';
-      setNuevo({ tipo: 'EC', paradaId: par, tarea: '', fecha: hoy() });
+      abrirNuevo(params.get('parada'));
       setParams({}, { replace: true });
     }
   }, [params]); // eslint-disable-line
@@ -48,7 +52,7 @@ export default function Permisos() {
   return (
     <>
       <PageHeader title="Permisos de alto riesgo" subtitle="PETAR y bloqueo y etiquetado (LOTO) con firmas en orden: ejecutante → responsable del trabajo → supervisor HSE → jefe HSE."
-        actions={can(user, 'permiso.crear') && <button className="btn btn-primary" onClick={() => setNuevo({ tipo: 'EC', paradaId: paradasAbiertas[0]?.id || '', tarea: '', fecha: hoy() })}><Plus size={16} /> Nuevo permiso</button>} />
+        actions={can(user, 'permiso.crear') && <button className="btn btn-primary" onClick={() => abrirNuevo()}><Plus size={16} /> Nuevo permiso</button>} />
       <div className="tabs">
         {[['todos', 'Todos'], ['mios', 'Esperan mi firma'], ['Pendiente firmas', 'Pendientes'], ['Aprobado', 'Aprobados'], ['Cerrado', 'Cerrados'], ['Borrador', 'Borradores']].map(([k, l]) => (
           <button key={k} className={filtro === k ? 'active' : ''} onClick={() => setFiltro(k)}>{l}</button>
@@ -85,12 +89,12 @@ export default function Permisos() {
               {Object.entries(TIPOS_PERMISO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </Field>
-          <Field label="Parada">
-            <select value={nuevo.paradaId} onChange={(e) => setNuevo({ ...nuevo, paradaId: e.target.value })}>
-              {paradasAbiertas.length === 0 && <option value="">No hay paradas abiertas</option>}
-              {paradasAbiertas.map((p) => <option key={p.id} value={p.id}>{p.id} · {p.equipo}</option>)}
+          <Field label="Unidad minera">
+            <select value={nuevo.unidad} onChange={(e) => setNuevo({ ...nuevo, unidad: e.target.value, paradaId: '' })}>
+              {umsPermiso.map((u) => <option key={u} value={u}>{nombreUnidad(db, u)}</option>)}
             </select>
           </Field>
+          <SelectorParada key={nuevo.unidad} unidad={nuevo.unidad} value={nuevo.paradaId} requerido etiqueta="Parada" onChange={(v) => setNuevo({ ...nuevo, paradaId: v })} />
           <Field label="Tarea"><textarea rows={3} value={nuevo.tarea} onChange={(e) => setNuevo({ ...nuevo, tarea: e.target.value })} placeholder="Describe el trabajo de alto riesgo" /></Field>
           <Field label="Fecha"><input type="date" value={nuevo.fecha} onChange={(e) => setNuevo({ ...nuevo, fecha: e.target.value })} /></Field>
         </Modal>

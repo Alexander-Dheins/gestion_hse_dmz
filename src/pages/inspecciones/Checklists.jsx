@@ -6,6 +6,7 @@ import { fmtInspeccion } from '../../formatos.jsx';
 import { useStore, can, fmtFecha, nombreUnidad, nombreUsuario, nextId, hoy } from '../../store.jsx';
 import { Badge, Card, Modal, Field, Empty } from '../../components/ui.jsx';
 import { CHECKLIST_BASE } from '../../data/seed.js';
+import SelectorParada from '../../components/SelectorParada.jsx';
 
 const TIPOS = ['Inspección planeada de área', 'Observación de comportamiento', 'Inspección de aparejos de izaje', 'Inspección de EPP', 'Inspección de herramientas eléctricas', 'Inspección de extintores'];
 
@@ -91,13 +92,8 @@ export default function Checklists() {
                 {visibleUnits.map((u) => <option key={u} value={u}>{nombreUnidad(db, u)}</option>)}
               </select>
             </Field>
-            <Field label="Parada (opcional)">
-              <select value={nueva.paradaId} onChange={(e) => setNueva({ ...nueva, paradaId: e.target.value })}>
-                <option value="">Sin parada</option>
-                {db.paradas.filter((p) => p.unidad === nueva.unidad && p.estado !== 'Cerrada').map((p) => <option key={p.id} value={p.id}>{p.id} · {p.equipo}</option>)}
-              </select>
-            </Field>
           </div>
+          <SelectorParada unidad={nueva.unidad} value={nueva.paradaId} onChange={(v) => setNueva({ ...nueva, paradaId: v })} />
           <table className="table compact checklist-table">
             <thead><tr><th>Ítem</th><th>Resultado</th><th>Observación / responsable</th></tr></thead>
             <tbody>
