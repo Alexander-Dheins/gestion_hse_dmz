@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { estadoHallazgo, hoyIso } from '../lib/sgsst.js';
 import { useStore, acreditacion } from '../store.jsx';
 import { Card, PageHeader, Modal, Field, Badge } from '../components/ui.jsx';
 
@@ -39,9 +41,10 @@ export default function Unidades() {
           const bloq = pers.filter((p) => acreditacion(p) === 'bloqueado').length;
           const par = db.paradas.filter((p) => p.unidad === u.id);
           const curso = par.filter((p) => p.estado === 'En curso').length;
-          const abiertos = db.planes.filter((p) => p.unidad === u.id && p.estado !== 'Cerrado').length;
+          const abiertos = db.hallazgos.filter((h) => h.sede === u.id && estadoHallazgo(h, hoyIso()) !== 'Cerrado').length;
+          const plan = par.filter((p) => p.estado === 'Planificada').length;
           return (
-            <Card key={u.id} title={u.nombre} actions={curso ? <Badge tone="info">{curso} parada en curso</Badge> : null}>
+            <Card key={u.id} title={<Link to={`/unidades/${u.id}`} className="link-plain">{u.nombre}</Link>} actions={curso ? <Badge tone="info">{curso} parada{curso > 1 ? 's' : ''} en curso</Badge> : null}>
               <p className="muted small">{u.titular}</p>
               <dl className="dl">
                 <dt>Planta</dt><dd>{u.planta}</dd>
@@ -53,9 +56,10 @@ export default function Unidades() {
               <div className="mini-stats">
                 <div><strong>{pers.length}</strong><span>trabajadores</span></div>
                 <div><strong className={bloq ? 'txt-bad' : ''}>{bloq}</strong><span>bloqueados</span></div>
-                <div><strong>{par.length}</strong><span>paradas</span></div>
+                <div><strong>{par.length}</strong><span>paradas y proyectos</span></div>
                 <div><strong className={abiertos ? 'txt-warn' : ''}>{abiertos}</strong><span>hallazgos abiertos</span></div>
               </div>
+              <Link to={`/unidades/${u.id}`} className="ud-open">Ver paradas (PDP) y proyectos{plan ? ` · ${plan} planificada${plan > 1 ? 's' : ''}` : ''} <ChevronRight size={16} /></Link>
             </Card>
           );
         })}

@@ -3,6 +3,7 @@ import { useStore } from './store.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import UnidadDetalle from './pages/UnidadDetalle.jsx';
 import Unidades from './pages/Unidades.jsx';
 import Paradas from './pages/Paradas.jsx';
 import ParadaDetalle from './pages/ParadaDetalle.jsx';
@@ -35,6 +36,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="unidades" element={<Unidades />} />
+        <Route path="unidades/:id" element={<UnidadDetalle />} />
         <Route path="paradas" element={<Paradas />} />
         <Route path="paradas/:id" element={<ParadaDetalle />} />
         <Route path="permisos" element={<Permisos />} />

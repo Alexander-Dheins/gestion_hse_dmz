@@ -50,7 +50,7 @@ export default function ParadaDetalle() {
 
   return (
     <>
-      <Link to="/paradas" className="back"><ArrowLeft size={16} /> Paradas</Link>
+      <Link to={`/unidades/${p.unidad}`} className="back"><ArrowLeft size={16} /> {nombreUnidad(db, p.unidad)} · paradas y proyectos</Link>
       <PageHeader title={`${p.id} · ${p.equipo}`} subtitle={`${p.tipo} · ${nombreUnidad(db, p.unidad)} · ${fmtFecha(p.inicio)} al ${fmtFecha(p.fin)}`}
         actions={<>
           <Badge>{p.estado}</Badge>
