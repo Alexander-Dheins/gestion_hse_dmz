@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Building2, FileSignature, Grid3x3, ClipboardCheck, AlertTriangle, ListChecks,
-  Users, GraduationCap, FolderTree, FileText, ShieldCheck, HeartPulse, Leaf, Award, LogOut, RotateCcw, Menu, FileStack, LayoutGrid,
+  Users, GraduationCap, FolderTree, FileText, ShieldCheck, CalendarDays, Leaf, Award, LogOut, RotateCcw, Menu, FileStack, LayoutGrid,
   FileWarning, BarChart3, FileBarChart, Network, UserCog, Lock,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -24,14 +24,12 @@ export const NAV = [
     { to: '/incidentes', label: 'Eventos e incidentes', icon: AlertTriangle, roles: ALL },
     { to: '/planes', label: 'Planes de acción', icon: ListChecks, roles: ALL },
     { to: '/no-conformidades', label: 'No conformidades (SAC)', icon: FileWarning, roles: STAFF },
+    { to: '/ambiente', label: 'Medio ambiente', icon: Leaf, roles: STAFF },
   ] },
   { grupo: 'Personas', items: [
     { to: '/personal', label: 'Personal y acreditación', icon: Users, roles: ALL },
     { to: '/capacitaciones', label: 'Capacitaciones', icon: GraduationCap, roles: STAFF },
-  ] },
-  { grupo: 'Salud y ambiente', items: [
-    { to: '/salud', label: 'Salud ocupacional', icon: HeartPulse, roles: ['gerente', 'lider', 'supervisor', 'asistente', 'analista', 'medico'] },
-    { to: '/ambiente', label: 'Medio ambiente', icon: Leaf, roles: STAFF },
+    { to: '/programacion', label: 'Programación de líderes', icon: CalendarDays, roles: STAFF },
   ] },
   { grupo: 'Indicadores', items: [
     { to: '/estadisticas', label: 'Estadísticas de seguridad', icon: BarChart3, roles: ['gerente', 'lider', 'supervisor', 'asistente', 'analista'] },

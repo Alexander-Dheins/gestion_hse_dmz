@@ -5,6 +5,7 @@ import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import UnidadDetalle from './pages/UnidadDetalle.jsx';
 import Administracion from './pages/Administracion.jsx';
+import Programacion from './pages/Programacion.jsx';
 import Unidades from './pages/Unidades.jsx';
 import ParadaDetalle from './pages/ParadaDetalle.jsx';
 import Permisos from './pages/Permisos.jsx';
@@ -19,7 +20,6 @@ import Epp from './pages/Epp.jsx';
 import Archivos from './pages/Archivos.jsx';
 import Reportes from './pages/Reportes.jsx';
 import Roles from './pages/Roles.jsx';
-import Salud from './pages/Salud.jsx';
 import Ambiente from './pages/Ambiente.jsx';
 import Gestion from './pages/Gestion.jsx';
 import Formatos from './pages/Formatos.jsx';
@@ -51,7 +51,8 @@ export default function App() {
         <Route path="archivos" element={<Archivos />} />
         <Route path="reportes" element={<Reportes />} />
         <Route path="roles" element={<Roles />} />
-        <Route path="salud" element={<Salud />} />
+        <Route path="salud" element={<Navigate to="/" replace />} />
+        <Route path="programacion" element={<Programacion />} />
         <Route path="ambiente" element={<Ambiente />} />
         <Route path="gestion" element={<Gestion />} />
         <Route path="formatos" element={<Formatos />} />
@@ -60,7 +61,7 @@ export default function App() {
         <Route path="reporte-mensual" element={<ReporteMensual />} />
         <Route path="sgsst" element={<Sgsst />} />
         <Route path="administracion" element={<Administracion />} />
-        <Route path="fase/salud" element={<Navigate to="/salud" replace />} />
+        <Route path="fase/salud" element={<Navigate to="/" replace />} />
         <Route path="fase/ambiente" element={<Navigate to="/ambiente" replace />} />
         <Route path="fase/gestion" element={<Navigate to="/gestion" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -376,7 +376,7 @@ export const ELEMENTOS_SGSST = [
   ['1.5', 'Organización', '/archivos'], ['1.6', 'Participación', '/inspecciones'],
   ['2.1', 'Diagnóstico', '/sgsst'], ['2.2', 'Riesgos', '/iperc'], ['2.3', 'Requisitos legales', '/gestion'], ['2.4', 'Planificación', '/gestion'], ['2.5', 'Planificación', '/gestion'],
   ['3.1', 'Control operacional', '/permisos'], ['3.2', 'Control operacional', '/permisos'], ['3.3', 'Control operacional', '/iperc'], ['3.4', 'Control operacional', '/epp'],
-  ['3.5', 'Capacitación', '/capacitaciones'], ['3.6', 'Salud ocupacional', '/salud'], ['3.7', 'Emergencias', '/archivos'], ['3.8', 'Clientes', '/unidades'], ['3.9', 'Control documentario', '/archivos'],
+  ['3.5', 'Capacitación', '/capacitaciones'], ['3.6', 'Salud ocupacional', '/archivos'], ['3.7', 'Emergencias', '/archivos'], ['3.8', 'Clientes', '/unidades'], ['3.9', 'Control documentario', '/archivos'],
   ['4.1', 'Inspecciones', '/inspecciones'], ['4.2', 'Accidentes', '/incidentes'], ['4.3', 'Estadísticas', '/estadisticas'], ['4.4', 'Auditoría', '/gestion'], ['4.5', 'SAC', '/no-conformidades'],
   ['5.1', 'Revisión por la dirección', '/reporte-mensual'], ['5.2', 'Mejora continua', '/planes'],
 ].map(([codigo, nombre, modulo]) => ({ codigo, nombre, modulo, proceso: Number(codigo[0]) }));

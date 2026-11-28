@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { buildSeed, ROLES, FLUJO_FIRMAS } from './data/seed.js';
 import { sesionModulo } from './acceso/db.jsx';
 import { buildActividad } from './data/actividad.js';
+import { buildProgramacion } from './data/programacion.js';
 import { seccionDeRuta } from './lib/secciones.js';
 
 const KEY = 'ssoma-dmz-demo-v3';
@@ -29,6 +30,7 @@ function completar(db) {
     if (u.secciones === undefined) u.secciones = null;
     if (!u.correo) u.correo = '';
   });
+  if (!db.programacion) db.programacion = buildProgramacion();
   if (!db.actividad) {
     // Sede base de un usuario corporativo (para detectar ingresos a repositorios de otras sedes)
     const diego = db.usuarios.find((u) => u.id === 'u6');
