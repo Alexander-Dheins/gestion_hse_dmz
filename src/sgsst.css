@@ -333,3 +333,14 @@ td.pg-c { border: 2px solid #fff; }
 .cal-ley { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; }
 .cal-ley span { display: inline-flex; gap: 5px; align-items: center; }
 .cal-ley .cal-f { background: #5b6b80; }
+
+/* ---------- Menú en móvil ---------- */
+.nav-scrim, .nav-close { display: none; }
+@media (max-width: 820px) {
+  .sidebar { width: min(84vw, 300px); left: calc(-1 * min(84vw, 300px) - 10px); height: 100dvh; box-shadow: none; }
+  .nav-open .sidebar { left: 0; box-shadow: 8px 0 30px rgba(0, 0, 0, .35); }
+  .nav-scrim { display: block; position: fixed; inset: 0; background: rgba(10, 20, 35, .45); z-index: 39; }
+  .nav-close { display: inline-grid; margin-left: auto; color: #c8d3e3; }
+  .nav-close:hover { background: rgba(255, 255, 255, .08); }
+  .brand { position: relative; }
+}

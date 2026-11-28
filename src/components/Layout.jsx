@@ -2,7 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Building2, FileSignature, Grid3x3, ClipboardCheck, AlertTriangle, ListChecks,
   Users, GraduationCap, FolderTree, FileText, ShieldCheck, CalendarDays, Leaf, Award, LogOut, RotateCcw, Menu, FileStack, LayoutGrid,
-  FileWarning, BarChart3, FileBarChart, Network, UserCog, Lock,
+  FileWarning, BarChart3, FileBarChart, Network, UserCog, Lock, X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -51,6 +51,7 @@ export const NAV = [
 export default function Layout() {
   const { user, db, setUserId, reset, todas, unidadFiltro, setUnidadFiltro, toast, registrar } = useStore();
   const loc = useLocation();
+  const [open, setOpen] = useState(false);
   const ultima = useRef(null);
   // Registro: inicio de sesión (una vez por pestaña) e ingreso a cada sección
   useEffect(() => {
@@ -63,7 +64,14 @@ export default function Layout() {
     registrar('vista', `Abrió ${sec.label}`, { seccion: sec.label });
   }, [sec?.to]); // eslint-disable-line
   const sinAcceso = sec && !permitido(user, sec.to);
-  const [open, setOpen] = useState(false);
+  // En móvil el menú se cierra al cambiar de página, al tocar fuera o con Escape
+  useEffect(() => { setOpen(false); }, [loc.pathname, loc.search]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [open]);
   const nav = useNavigate();
   const unidad = db.unidades.find((u) => u.id === user.unidad);
 
@@ -76,6 +84,7 @@ export default function Layout() {
             <strong>SSOMA DMZ</strong>
             <span>Gestión HSE · demo</span>
           </div>
+          <button className="icon-btn nav-close" onClick={() => setOpen(false)} aria-label="Cerrar menú"><X size={20} /></button>
         </div>
         <nav onClick={() => setOpen(false)}>
           {NAV.map((g) => {
@@ -94,9 +103,10 @@ export default function Layout() {
             );
           })}
         </nav>
-        <a href="/" className="nav-item sidebar-portal"><LayoutGrid size={17} /><span>Panel de acceso</span></a>
+        <a href="/" className="nav-item sidebar-portal" onClick={() => setOpen(false)}><LayoutGrid size={17} /><span>Panel de acceso</span></a>
         <div className="sidebar-foot">Datos ficticios para demostración</div>
       </aside>
+      {open && <div className="nav-scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
 
       <div className="main">
         <header className="topbar">
