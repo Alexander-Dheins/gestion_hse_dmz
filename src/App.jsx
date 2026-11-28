@@ -4,6 +4,7 @@ import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import UnidadDetalle from './pages/UnidadDetalle.jsx';
+import Administracion from './pages/Administracion.jsx';
 import Unidades from './pages/Unidades.jsx';
 import ParadaDetalle from './pages/ParadaDetalle.jsx';
 import Permisos from './pages/Permisos.jsx';
@@ -58,6 +59,7 @@ export default function App() {
         <Route path="estadisticas" element={<Estadisticas />} />
         <Route path="reporte-mensual" element={<ReporteMensual />} />
         <Route path="sgsst" element={<Sgsst />} />
+        <Route path="administracion" element={<Administracion />} />
         <Route path="fase/salud" element={<Navigate to="/salud" replace />} />
         <Route path="fase/ambiente" element={<Navigate to="/ambiente" replace />} />
         <Route path="fase/gestion" element={<Navigate to="/gestion" replace />} />

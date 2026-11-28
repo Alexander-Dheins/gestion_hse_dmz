@@ -13,7 +13,7 @@ const tend = (a, b, menorMejor = true) => (b == null || a === b ? 'se mantiene' 
 
 // Reporte mensual de seguridad: se arma solo con los datos del sistema (eventos, HHT, planes, inspecciones, cartillas)
 export default function ReporteMensual() {
-  const { db, user, visibleUnits } = useStore();
+  const { db, user, visibleUnits, registrar } = useStore();
   const ult = ultimoMesCerrado(db);
   const [mes, setMes] = useState(ult);
   const ant = mes - 1;
@@ -68,7 +68,7 @@ export default function ReporteMensual() {
       <PageHeader title="Reporte mensual de seguridad" subtitle="Se genera con los datos registrados en el sistema. Elige el mes y descárgalo en PDF."
         actions={<>
           <select className="sel" value={mes} onChange={(e) => setMes(Number(e.target.value))} aria-label="Mes del reporte">{rango(0, ult).map((m) => <option key={m} value={m}>{MESES[m]} {ANIO}</option>)}</select>
-          <button className="btn btn-primary" onClick={() => window.print()}><Printer size={15} /> Imprimir / PDF</button>
+          <button className="btn btn-primary" onClick={() => { registrar('descarga', 'Imprimió / descargó el reporte mensual en PDF'); window.print(); }}><Printer size={15} /> Imprimir / PDF</button>
         </>} />
 
       <section className="rp-portada">

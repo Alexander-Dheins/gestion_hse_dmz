@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { buildSeed, ROLES, FLUJO_FIRMAS } from './data/seed.js';
 import { sesionModulo } from './acceso/db.jsx';
+import { buildActividad } from './data/actividad.js';
+import { seccionDeRuta } from './lib/secciones.js';
 
 const KEY = 'ssoma-dmz-demo-v3';
 const KEY_USER = 'ssoma-dmz-user';
@@ -11,14 +13,30 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === 3) { parsed.vinculos = parsed.vinculos || {}; return asegurarCarpetasSede(parsed); }
+      if (parsed && parsed.version === 3) { parsed.vinculos = parsed.vinculos || {}; return completar(parsed); }
     }
   } catch { /* sin almacenamiento */ }
-  return asegurarCarpetasSede(buildSeed());
+  return completar(buildSeed());
 }
 
 // Cada sede (unidad minera o taller) tiene su propio repositorio de archivos
 const SUB_SEDE = { um: ['Estándares y requisitos de la unidad', 'Reportes diarios', 'Paradas', 'Inspecciones y hallazgos'], taller: ['Estándares y requisitos del taller', 'Reportes diarios', 'Inspecciones y hallazgos'] };
+// Datos agregados después: usuarios con correo/estado/secciones y registro de actividad
+function completar(db) {
+  asegurarCarpetasSede(db);
+  db.usuarios.forEach((u) => {
+    if (u.activo === undefined) u.activo = true;
+    if (u.secciones === undefined) u.secciones = null;
+    if (!u.correo) u.correo = '';
+  });
+  if (!db.actividad) {
+    // Sede base de un usuario corporativo (para detectar ingresos a repositorios de otras sedes)
+    const diego = db.usuarios.find((u) => u.id === 'u6');
+    if (diego && !diego.unidad) diego.unidad = 'UM2';
+    db.actividad = buildActividad(db);
+  }
+  return db;
+}
 export function asegurarCarpetasSede(db) {
   db.unidades.forEach((u) => {
     if (db.carpetas.some((c) => c.unidad === u.id)) return;
@@ -53,7 +71,8 @@ export function StoreProvider({ children }) {
 
   // La sesión viene del ingreso con correo y contraseña; el perfil SSOMA lo asigna el administrador de accesos
   const [ses] = useState(() => sesionModulo('ssoma'));
-  const perfil = ses.persona && ses.accesos.ssoma ? db.usuarios.find((u) => u.id === (ses.persona.ssomaPerfil || 'u9')) : null;
+  const perfilBase = ses.persona && ses.accesos.ssoma ? db.usuarios.find((u) => u.id === (ses.persona.ssomaPerfil || 'u9')) : null;
+  const perfil = perfilBase && perfilBase.activo !== false ? perfilBase : null;
   const user = perfil ? { ...perfil, nombre: ses.persona.nombre } : null;
   void userId;
 
@@ -65,10 +84,16 @@ export function StoreProvider({ children }) {
         if (mensaje && user) {
           next.bitacora.unshift({ fecha: new Date().toISOString(), userId: user.id, accion: mensaje });
           next.bitacora = next.bitacora.slice(0, 200);
+          next.actividad = [nuevoLog(user, 'modificacion', mensaje), ...(next.actividad || [])].slice(0, 2000);
         }
         return next;
       });
       if (mensaje) notify(mensaje);
+    };
+    // Registro de actividad: quién entra, qué ve, descarga o modifica, y si entra a otra sede
+    const registrar = (tipo, detalle, extra = {}) => {
+      if (!user) return;
+      setDb((prev) => ({ ...prev, actividad: [nuevoLog(user, tipo, detalle, extra), ...(prev.actividad || [])].slice(0, 2000) }));
     };
     const notify = (msg) => {
       setToast(msg);
@@ -76,20 +101,30 @@ export function StoreProvider({ children }) {
       window.__toastT = setTimeout(() => setToast(null), 2800);
     };
     const reset = () => {
-      setDb(asegurarCarpetasSede(buildSeed()));
+      setDb(completar(buildSeed()));
       notify('Datos de demo restablecidos');
     };
     const todas = user ? ROLES[user.rol].todas : false;
     const scopeUnits = !user ? [] : todas ? db.unidades.map((u) => u.id) : [user.unidad];
     const visibleUnits = unidadFiltro === 'todas' ? scopeUnits : scopeUnits.filter((u) => u === unidadFiltro);
     const inScope = (unidad) => visibleUnits.includes(unidad);
-    return { db, user, setUserId, update, reset, notify, toast, unidadFiltro, setUnidadFiltro, scopeUnits, visibleUnits, inScope, todas };
+    return { db, user, setUserId, update, reset, notify, registrar, toast, unidadFiltro, setUnidadFiltro, scopeUnits, visibleUnits, inScope, todas };
   }, [db, user, unidadFiltro, toast]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export const useStore = () => useContext(Ctx);
+
+function nuevoLog(user, tipo, detalle, extra = {}) {
+  const sec = extra.seccion || seccionDeRuta(typeof window !== 'undefined' ? window.location.pathname : '/')?.label || '—';
+  const sede = extra.sede || null;
+  return {
+    id: 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    fecha: new Date().toISOString(), userId: user.id, nombre: user.nombre, tipo, seccion: sec, detalle,
+    sede, otraSede: extra.otraSede ?? (!!sede && !!user.unidad && sede !== user.unidad),
+  };
+}
 
 // ---------- Permisos por acción (matriz rol × módulo) ----------
 const PERMS = {

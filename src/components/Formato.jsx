@@ -68,7 +68,7 @@ export function FormatoSheet({ doc }) {
 }
 
 export function FormatoModal({ doc, onClose }) {
-  const { update, db, user } = useStore();
+  const { update, db, user, registrar } = useStore();
   useEffect(() => {
     document.body.classList.add('has-formato');
     return () => document.body.classList.remove('has-formato');
@@ -85,7 +85,7 @@ export function FormatoModal({ doc, onClose }) {
         <strong>{doc.codigo} · {doc.titulo}</strong>
         <div className="grow" />
         <button className="btn btn-sm" onClick={guardar}><Save size={15} /> Guardar en repositorio</button>
-        <button className="btn btn-sm btn-primary" onClick={() => window.print()}><Printer size={15} /> Imprimir / Guardar PDF</button>
+        <button className="btn btn-sm btn-primary" onClick={() => { registrar('descarga', `Imprimió / descargó el formato ${doc?.titulo || ''}`); window.print(); }}><Printer size={15} /> Imprimir / Guardar PDF</button>
         <button className="icon-btn light" onClick={onClose} aria-label="Cerrar"><X size={18} /></button>
       </div>
       <div className="fx-scroll"><FormatoSheet doc={doc} /></div>

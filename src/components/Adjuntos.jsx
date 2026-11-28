@@ -4,7 +4,7 @@ import { FileText, FileSpreadsheet, File, Film, Lock, Paperclip, Plus, X, Downlo
 import { useStore, fmtFecha, nombreUsuario, nombreUnidad } from '../store.jsx';
 import { Modal } from './ui.jsx';
 import { urlDe } from '../lib/blobs.js';
-import { SECCIONES, MAX_MB, estadoSubida, puedeVer, esImagen, esPdf, esVideo, extDe, rutaTexto, prepararAdjuntos, registrarAdjuntos } from '../lib/adjuntos.js';
+import { SECCIONES, MAX_MB, estadoSubida, puedeVer, esImagen, esPdf, esVideo, extDe, rutaTexto, prepararAdjuntos, registrarAdjuntos, sedeDeCarpeta } from '../lib/adjuntos.js';
 
 const IconoTipo = ({ nombre, size = 26 }) => {
   const e = extDe(nombre);
@@ -50,7 +50,9 @@ function Tile({ nombre, fuente, meta, onOpen, onRemove, bloqueado }) {
 
 // Visor de un archivo (imagen, PDF, video o descarga)
 export function VisorArchivo({ archivo, file, onClose }) {
-  const { db } = useStore();
+  const { db, registrar } = useStore();
+  const sedeArchivo = archivo?.id ? sedeDeCarpeta(db, archivo.folderId) : null;
+  useEffect(() => { if (archivo?.id) registrar('archivo', `${archivo.nombre} · ${rutaTexto(db, archivo.folderId)}`, { sede: sedeArchivo }); }, []); // eslint-disable-line
   const nombre = file ? file.name : archivo.nombre;
   const url = useUrl(file || archivo?.id);
   const [listo, setListo] = useState(false);
@@ -59,6 +61,7 @@ export function VisorArchivo({ archivo, file, onClose }) {
     const blobUrl = url || URL.createObjectURL(new Blob([`Archivo de demostración: ${nombre}\nEn el sistema real aquí se descarga el documento original.`], { type: 'text/plain' }));
     const a = document.createElement('a');
     a.href = blobUrl; a.download = url ? nombre : nombre + '.txt'; a.click();
+    if (archivo?.id) registrar('descarga', `${archivo.nombre} · ${rutaTexto(db, archivo.folderId)}`, { sede: sedeArchivo });
   };
   return (
     <Modal wide title={nombre} onClose={onClose}

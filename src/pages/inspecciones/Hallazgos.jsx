@@ -16,7 +16,7 @@ const plazoSugerido = (fecha, riesgo) => {
 };
 
 export default function Hallazgos() {
-  const { db, user, inScope, visibleUnits, update, notify } = useStore();
+  const { db, user, inScope, visibleUnits, update, notify, registrar } = useStore();
   const [estado, setEstado] = useState('todos');
   const [q, setQ] = useState('');
   const [sede, setSede] = useState('');
@@ -86,6 +86,7 @@ export default function Hallazgos() {
     const filas = lista.map((h) => [MESES[mesDe(h.fecha)], h.id, h.fecha, h.tipoInspeccion, nombreUnidad(db, h.sede), h.area, h.descripcion, h.riesgo, h.accion, h.responsable, h.plazo, diasRetraso(h, hoy), rangoAntiguedad(h, hoy), h.avance / 100, estadoHallazgo(h, hoy), h.clasificacion === 'Acto' ? 'Acto subestándar' : 'Condición subestándar', h.subtipo, esRec(h) ? 'Sí' : 'No']);
     const data = [cab.map((value) => ({ value, fontWeight: 'bold', backgroundColor: '#0E2A4D', color: '#FFFFFF', wrap: true })), ...filas.map((r) => r.map((value, i) => ({ value, type: i === 13 ? Number : i === 11 ? Number : String, format: i === 13 ? '0%' : undefined })))];
     await writeExcelFile(data, { columns: [10, 13, 11, 13, 16, 20, 50, 10, 46, 18, 12, 10, 12, 9, 22, 20, 36, 10].map((width) => ({ width })), sheet: 'Análisis de inspecciones' }).toFile(`analisis_inspecciones_${hoy}.xlsx`);
+    registrar('descarga', `Exportó el análisis de inspecciones a Excel (${lista.length} hallazgos)`);
   };
 
   return (

@@ -25,7 +25,7 @@ const tam = (kb) => (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB');
 const ETQ = { ninguno: 'Sin acceso', ver: 'Ver y descargar', subir: 'Ver y subir', editar: 'Editar', admin: 'Administrar' };
 
 export default function Archivos() {
-  const { db, user, update, notify, visibleUnits, scopeUnits, setUnidadFiltro } = useStore();
+  const { db, user, update, notify, visibleUnits, scopeUnits, setUnidadFiltro, registrar } = useStore();
   // Cada sede tiene su repositorio: se elige con el selector de sedes de arriba
   const sede = visibleUnits.length === 1 ? visibleUnits[0] : null;
   const [vistaGeneral, setVistaGeneral] = useState(false);
@@ -35,6 +35,11 @@ export default function Archivos() {
   const [actual, setActual] = useState('root');
   const [abiertas, setAbiertas] = useState(() => new Set(['root']));
   useEffect(() => { if (raiz) { setActual(raiz); setAbiertas(new Set([raiz])); } }, [raiz, modo]);
+  // Registro: qué repositorio abre cada usuario (se marca si no es el de su sede)
+  useEffect(() => {
+    if (modo === 'sede') registrar('repositorio', `Abrió el repositorio de ${nombreUnidad(db, sede)}`, { sede, seccion: 'Repositorio de archivos' });
+    if (modo === 'general') registrar('repositorio', 'Abrió el repositorio general', { seccion: 'Repositorio de archivos' });
+  }, [modo, sede]); // eslint-disable-line
   const [q, setQ] = useState('');
   const [nuevaCarpeta, setNuevaCarpeta] = useState(null);
   const [renombrar, setRenombrar] = useState(null);
@@ -89,6 +94,7 @@ export default function Archivos() {
     }, `${files.length} archivo(s) subido(s) a "${carpeta.nombre}"`);
   };
   const descargar = async (a) => {
+    registrar('descarga', `${a.nombre} · ${rutaTexto(db, a.folderId)}`, { sede: sedeDeCarpeta(db, a.folderId) });
     const guardado = await leerBlob(a.id);
     const blob = guardado || new Blob([`Archivo de demostración: ${a.nombre}\nCarpeta: ${ruta.map((c) => c.nombre).join(' / ')}\nVersión ${a.version} · ${fmtFecha(a.actualizado)}\n\nEn el sistema real aquí se descarga el documento original.`], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);

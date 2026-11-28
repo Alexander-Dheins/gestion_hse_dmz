@@ -12,7 +12,7 @@ const PROCESOS = ['Seguridad y Medio Ambiente', 'Operaciones', 'Logística', 'Ge
 
 // Elemento 4.5 del SGSST: no conformidades y solicitudes de acción correctiva (SAC)
 export default function NoConformidades() {
-  const { db, user, inScope, visibleUnits, update, notify } = useStore();
+  const { db, user, inScope, visibleUnits, update, notify, registrar } = useStore();
   const [filtro, setFiltro] = useState('abiertas');
   const [abierta, setAbierta] = useState(null);
   const [nueva, setNueva] = useState(null);
@@ -62,6 +62,7 @@ export default function NoConformidades() {
     }));
     const data = [cab.map((value) => ({ value, fontWeight: 'bold', backgroundColor: '#0E2A4D', color: '#FFFFFF', wrap: true })), ...filas.map((r) => r.map((value) => ({ value: typeof value === 'number' ? value : String(value), type: typeof value === 'number' ? Number : String })))];
     await writeExcelFile(data, { sheet: 'Registro Planes Acción', columns: [5, 14, 16, 13, 22, 18, 16, 20, 50, 50, 22, 12, 12, 13, 12, 10, 40].map((width) => ({ width })) }).toFile(`seguimiento_nc_planes_accion_${hoy}.xlsx`);
+    registrar('descarga', 'Exportó el seguimiento de no conformidades a Excel');
   };
 
   return (

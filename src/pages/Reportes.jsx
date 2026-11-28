@@ -5,7 +5,7 @@ import { Card, PageHeader, Field, Locked, Badge } from '../components/ui.jsx';
 import { TIPOS_PERMISO, UNIDADES } from '../data/seed.js';
 
 export default function Reportes() {
-  const { db, user, visibleUnits, update } = useStore();
+  const { db, user, visibleUnits, update, registrar } = useStore();
   const [unidad, setUnidad] = useState(visibleUnits.find((x) => !x.startsWith('T')) || visibleUnits[0]);
   const [fecha, setFecha] = useState(hoy());
   const [obs, setObs] = useState('Sin observaciones adicionales. Se reforzó la charla de 5 minutos sobre línea de fuego.');
@@ -34,7 +34,7 @@ export default function Reportes() {
     <>
       <PageHeader title="Reportes a la unidad" subtitle="El reporte diario HSE se genera solo con lo registrado en el día, en el formato que exige cada unidad."
         actions={<>
-          <button className="btn" onClick={() => window.print()}><Printer size={16} /> Imprimir / PDF</button>
+          <button className="btn" onClick={() => { registrar('descarga', 'Imprimió / descargó un reporte a la unidad en PDF'); window.print(); }}><Printer size={16} /> Imprimir / PDF</button>
           <button className="btn btn-primary" onClick={guardar}><Save size={16} /> Guardar en repositorio</button>
         </>} />
       <div className="form-3 no-print">
