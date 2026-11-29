@@ -5,6 +5,7 @@ import { Card, PageHeader, Modal, Field, Empty } from '../components/ui.jsx';
 import { SERIE } from '../components/charts.jsx';
 import { ROLES } from '../data/seed.js';
 import { FUNCIONES } from '../data/programacion.js';
+import Liderazgo from './programacion/Liderazgo.jsx';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -21,6 +22,7 @@ export default function Programacion() {
   const [funcion, setFuncion] = useState('');
   const [persona, setPersona] = useState('');
   const [form, setForm] = useState(null);
+  const [tab, setTab] = useState('calendario');
   const editor = user.rol !== 'trabajador';
 
   const { y, m } = ym;
@@ -75,7 +77,10 @@ export default function Programacion() {
   return (
     <>
       <PageHeader title="Programación de líderes" subtitle="Quién está asignado cada día en cada sede: líderes HSE de guardia, supervisores de turno y responsables de parada o taller. Puedes registrar el mes actual, los siguientes y los meses pasados."
-        actions={editor && <button className="btn btn-primary" onClick={() => nuevo(h.slice(0, 7) === ini.slice(0, 7) ? h : ini)}><Plus size={16} /> Asignar</button>} />
+        actions={editor && tab === 'calendario' && <button className="btn btn-primary" onClick={() => nuevo(h.slice(0, 7) === ini.slice(0, 7) ? h : ini)}><Plus size={16} /> Asignar</button>} />
+      <div className="tabs tabs-main">
+        {[['calendario', 'Calendario'], ['liderazgo', 'Cumplimiento de liderazgo']].map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
+      </div>
 
       <div className="toolbar">
         <div className="cal-nav">
@@ -84,10 +89,13 @@ export default function Programacion() {
           <button className="icon-btn" onClick={() => mover(1)} aria-label="Mes siguiente"><ChevronRight size={18} /></button>
           <button className="btn btn-sm" onClick={() => setYm({ y: Number(h.slice(0, 4)), m: Number(h.slice(5, 7)) - 1 })}>Hoy</button>
         </div>
+        {tab === 'calendario' && <>
         <select value={funcion} onChange={(e) => setFuncion(e.target.value)} aria-label="Función"><option value="">Todas las funciones</option>{FUNCIONES.map((f) => <option key={f}>{f}</option>)}</select>
         <select value={persona} onChange={(e) => setPersona(e.target.value)} aria-label="Persona"><option value="">Todas las personas</option>{personas.map((u) => <option key={u.id} value={u.id}>{u.nombre}</option>)}</select>
         <span className="muted small">{unaSede ? nombreUnidad(db, unaSede) : `${visibleUnits.length} sedes · elige una arriba para ver su cobertura`}</span>
+        </>}
       </div>
+      {tab === 'liderazgo' ? <Liderazgo y={y} m={m} /> : (
 
       <div className="cal-wrap">
         <Card className="cal-card">
@@ -144,6 +152,7 @@ export default function Programacion() {
         </div>
       </div>
 
+      )}
       {form && <Asignacion f={form} personas={personas} onClose={() => setForm(null)} onSave={guardar} onDelete={borrar} />}
     </>
   );

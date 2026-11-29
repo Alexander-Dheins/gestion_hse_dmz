@@ -3,6 +3,9 @@ import { buildSeed, ROLES, FLUJO_FIRMAS } from './data/seed.js';
 import { sesionModulo } from './acceso/db.jsx';
 import { buildActividad } from './data/actividad.js';
 import { buildProgramacion } from './data/programacion.js';
+import { completarRacs } from './data/racs.js';
+import { buildLiderazgo } from './data/liderazgo.js';
+import { buildProgramas, GES_BASE } from './data/programas.js';
 import { seccionDeRuta } from './lib/secciones.js';
 
 const KEY = 'ssoma-dmz-demo-v3';
@@ -31,6 +34,11 @@ function completar(db) {
     if (!u.correo) u.correo = '';
   });
   if (!db.programacion) db.programacion = buildProgramacion();
+  completarRacs(db);
+  if (!db.liderazgo) db.liderazgo = buildLiderazgo(db);
+  if (!db.programas) db.programas = buildProgramas();
+  if (!db.ges) db.ges = GES_BASE.map((g) => ({ ...g })) ;
+  if (!db.capParams) db.capParams = { brigadistas: 24, csst: 12, notaMinima: 14 };
   if (!db.actividad) {
     // Sede base de un usuario corporativo (para detectar ingresos a repositorios de otras sedes)
     const diego = db.usuarios.find((u) => u.id === 'u6');

@@ -51,7 +51,7 @@ export default function ImportarHallazgos({ onClose }) {
   };
 
   return (
-    <Modal wide title="Importar análisis de inspecciones internas" onClose={onClose}
+    <Modal wide title="Importar hallazgos o reporte RACS" onClose={onClose}
       footer={res ? <>
         <span className="muted small grow">{validas.length} de {res.filas.length} filas se importarán. Se omiten los duplicados.</span>
         <button className="btn" onClick={onClose}>Cancelar</button>
@@ -59,7 +59,7 @@ export default function ImportarHallazgos({ onClose }) {
       </> : <button className="btn" onClick={onClose}>Cancelar</button>}>
       {!res && (
         <>
-          <p className="muted" style={{ marginTop: 0 }}>Sube el Excel de análisis de inspecciones tal como lo llevan hoy. El sistema busca la hoja con los hallazgos, lee las columnas por su nombre y revisa fechas, ubicaciones y niveles de riesgo antes de importar.</p>
+          <p className="muted" style={{ marginTop: 0 }}>Sube el Excel de análisis de inspecciones o el registro de actos y condiciones (RACS) tal como lo llevan hoy. El sistema busca la hoja con los hallazgos, lee las columnas por su nombre y revisa fechas, ubicaciones y niveles de riesgo antes de importar.</p>
           <label className="drop">
             <FileSpreadsheet size={34} color="#2370b8" />
             <strong>{leyendo ? 'Leyendo el archivo…' : 'Elige el archivo .xlsx'}</strong>

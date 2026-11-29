@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import ProgramaAnual from '../components/ProgramaAnual.jsx';
+import { avancePrograma } from '../data/programas.js';
+import { cumplimientoPrograma, valoracion, rango } from '../lib/sgsst.js';
+import { BarrasH } from '../components/charts.jsx';
 import { FileText, Plus, CheckCircle2, Trash2 } from 'lucide-react';
 import { useStore, can, fmtFecha, nombreUnidad, nombreUsuario, nextId, hoy } from '../store.jsx';
 import { Badge, Card, PageHeader, Stat, Modal, Field, Empty } from '../components/ui.jsx';
@@ -7,7 +12,10 @@ import { fmtActa, fmtAuditoria, fmtCambio } from '../formatos.jsx';
 
 export default function Gestion() {
   const { db, user, inScope, visibleUnits, update } = useStore();
-  const [tab, setTab] = useState('passo');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') || 'resumen';
+  const setTab = (t) => setParams(t === 'resumen' ? {} : { tab: t });
+  const editorPrograma = ['gerente', 'lider', 'analista', 'asistente'].includes(user.rol);
   const [formato, setFormato] = useState(null);
   const [acta, setActa] = useState(null);
   const [cambio, setCambio] = useState(null);
@@ -36,34 +44,15 @@ export default function Gestion() {
 
   return (
     <>
-      <PageHeader title="PASSO, comité y auditorías" subtitle="La gestión del sistema: programa anual, comité SSO y auditorías." />
+      <PageHeader title="PASSO, comité y auditorías" subtitle="Programas anuales del sistema de gestión con su seguimiento mes a mes (programado, ejecutado, aplazado), comité SSO y auditorías." />
       <div className="tabs">
-        {[['passo', 'Programa anual (PASSO)'], ['comite', 'Comité SSO'], ['auditorias', 'Auditorías']].map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {[['resumen', 'Avance de programas'], ['passo', 'PASSO'], ['monitoreos', 'Monitoreos'], ['simulacros', 'Simulacros'], ['auditorias', 'Auditorías'], ['comite', 'Comité SSO']].map(([k, l]) => <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
+      {tab === 'resumen' && <ResumenProgramas irA={setTab} />}
+      {tab === 'monitoreos' && <ProgramaAnual programaId="monitoreos" editor={editorPrograma} />}
+      {tab === 'simulacros' && <ProgramaAnual programaId="simulacros" editor={editorPrograma} />}
 
-      {tab === 'passo' && (
-        <>
-          <div className="stats">
-            <Stat label="Avance del PASSO 2026" value={`${avance}%`} tone={avance >= 85 ? 'ok' : 'warn'} hint={`${ejeT} de ${metaT} actividades`} />
-            <Stat label="Actividades bajo 80 %" value={db.passo.filter((x) => x.ejecutado / x.meta < 0.8).length} tone="warn" />
-          </div>
-          <Card title="Avance por actividad">
-            <div className="bars">
-              {db.passo.map((x) => {
-                const pct = Math.round((x.ejecutado / x.meta) * 100);
-                return (
-                  <div className="bar-row passo" key={x.id}>
-                    <span className="bar-label">{x.actividad}<em className="muted small"> · {x.responsable}</em></span>
-                    <div className="bar-track"><div className={`bar-fill ${pct < 80 ? 'warn' : 'ok'}`} style={{ width: `${pct}%` }} /></div>
-                    <span className="bar-val">{pct}%</span>
-                    <span className="muted small bar-extra">{x.ejecutado} / {x.meta}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-        </>
-      )}
+      {tab === 'passo' && <ProgramaAnual programaId="passo" editor={editorPrograma} />}
 
       {tab === 'comite' && (
         <Card title="Actas del comité" actions={editor && <button className="btn btn-sm btn-primary" onClick={() => setActa({ sesion: `Ordinaria N.° ${db.actas.length + 10}`, lugar: 'Sala de reuniones – Lima', asistentes: ['u1', 'u6'], agenda: 'Lectura del acta anterior\nIndicadores del mes', acuerdos: [{ acuerdo: '', responsable: 'u2', plazo: hoy() }] })}><Plus size={14} /> Nueva acta</button>}>
@@ -88,8 +77,9 @@ export default function Gestion() {
         </>
       )}
 
+      {tab === 'auditorias' && <ProgramaAnual programaId="auditorias" editor={editorPrograma} extraFila={(a) => <ResultadoAuditoria a={a} />} />}
       {tab === 'auditorias' && (
-        <Card title="Auditorías">
+        <Card title="Informes de auditoría registrados">
           {auditorias.length === 0 && <Empty>Sin auditorías en esta unidad.</Empty>}
           <table className="table">
             <thead><tr><th>Código</th><th>Tipo</th><th>Unidad</th><th>Alcance</th><th>Resultado</th><th>Hallazgos abiertos</th><th /></tr></thead>
@@ -170,6 +160,68 @@ export default function Gestion() {
         </Modal>
       )}
       {formato && <FormatoModal doc={formato} onClose={() => setFormato(null)} />}
+    </>
+  );
+}
+
+function ResultadoAuditoria({ a }) {
+  const r = a.resultados;
+  if (!r) return <p className="muted small">Aún sin informe de resultados.</p>;
+  return (
+    <div className="aud-res">
+      <span><strong>{r.ncm}</strong> NC mayores</span><span><strong>{r.ncmen}</strong> NC menores</span><span><strong>{r.obs}</strong> observaciones</span><span><strong>{r.op}</strong> oportunidades de mejora</span>
+      <span><strong>{r.acc}/{r.ac}</strong> acciones correctivas cerradas ({r.ac ? Math.round((r.acc / r.ac) * 100) : 100}%)</span>
+      {r.ncm + r.ncmen > 0 && <Link className="link small" to="/no-conformidades">Ver en No conformidades (SAC) →</Link>}
+    </div>
+  );
+}
+
+const PROGRAMAS_RES = [
+  ['passo', 'PASSO', 'passo'], ['insp', 'Inspecciones', null], ['monitoreos', 'Monitoreos', 'monitoreos'],
+  ['simulacros', 'Simulacros', 'simulacros'], ['auditorias', 'Auditorías', 'auditorias'], ['capacitacion', 'Capacitación', null],
+];
+function ResumenProgramas({ irA }) {
+  const { db } = useStore();
+  const mes = new Date().getMonth();
+  const filas = PROGRAMAS_RES.map(([k, nombre, tab]) => {
+    if (k === 'insp') {
+      const c = cumplimientoPrograma(db.programaInsp, { meses: rango(0, mes) });
+      const t = cumplimientoPrograma(db.programaInsp, { meses: rango(0, 11) });
+      return { k, nombre, prog: c.prog, ejec: c.ejec, pct: c.pct, anual: t.prog ? (c.ejec / t.prog) * 100 : 0, progAnual: t.prog, link: '/inspecciones?tab=programa' };
+    }
+    const av = avancePrograma(db.programas[k], { hasta: mes });
+    return { k, nombre, prog: av.prog, ejec: av.ejec, pct: av.pct, anual: av.pctAnual, progAnual: av.progAnual, atras: av.atras, tab, link: k === 'capacitacion' ? '/capacitaciones?tab=programa' : null };
+  });
+  const tot = filas.reduce((s, f) => ({ prog: s.prog + f.prog, ejec: s.ejec + f.ejec }), { prog: 0, ejec: 0 });
+  const pctTot = tot.prog ? (tot.ejec / tot.prog) * 100 : 0;
+  return (
+    <>
+      <div className="stats">
+        <Stat label="Cumplimiento consolidado al mes" value={`${Math.round(pctTot)}%`} tone={valoracion(pctTot).tono} hint={`${tot.ejec} de ${tot.prog} actividades · ${valoracion(pctTot).nombre}`} />
+        {filas.slice(0, 3).map((f) => <Stat key={f.k} label={f.nombre} value={`${Math.round(f.pct)}%`} tone={valoracion(f.pct).tono} hint={`${f.ejec} de ${f.prog} al mes`} />)}
+      </div>
+      <div className="grid-2">
+        <Card title="Avance de cada programa al mes">
+          <BarrasH datos={filas.map((f) => ({ etiqueta: f.nombre, valor: Math.round(f.pct) }))} formato={(v) => `${v}%`} max={100} meta={90} />
+          <p className="muted small">La línea marca la meta de 90 %. Escala: excelente ≥ 95 %, bueno ≥ 85 %, regular ≥ 70 %, bajo ≥ 50 %, deficiente menos de 50 %.</p>
+        </Card>
+        <Card title="Diagrama de datos de los programas">
+          <table className="table compact">
+            <thead><tr><th>Programa</th><th className="right">Prog. al mes</th><th className="right">Ejecutado</th><th className="right">% al mes</th><th className="right">% del año</th><th>Valoración</th></tr></thead>
+            <tbody>
+              {filas.map((f) => (
+                <tr key={f.k}>
+                  <td>{f.tab ? <button className="link-btn" onClick={() => irA(f.tab)}>{f.nombre}</button> : <Link className="link" to={f.link}>{f.nombre}</Link>}{f.atras ? <div className="cell-err small">{f.atras} atrasadas</div> : null}</td>
+                  <td className="right">{f.prog}</td><td className="right">{f.ejec}</td><td className="right">{Math.round(f.pct)}%</td><td className="right">{Math.round(f.anual)}%</td>
+                  <td><Badge tone={valoracion(f.pct).tono}>{valoracion(f.pct).nombre}</Badge></td>
+                </tr>
+              ))}
+              <tr className="tr-total"><td>Total</td><td className="right">{tot.prog}</td><td className="right">{tot.ejec}</td><td className="right">{Math.round(pctTot)}%</td><td /><td><Badge tone={valoracion(pctTot).tono}>{valoracion(pctTot).nombre}</Badge></td></tr>
+            </tbody>
+          </table>
+          <p className="muted small">El sistema calcula este cuadro solo a partir de lo que se marca en cada programa: ya no hace falta llenarlo a mano.</p>
+        </Card>
+      </div>
     </>
   );
 }

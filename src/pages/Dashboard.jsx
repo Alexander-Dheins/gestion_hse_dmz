@@ -33,7 +33,7 @@ export default function Dashboard() {
   const mesesYtd = rango(0, ultimoMesCerrado(db));
   const presentes = [...new Set(kpi.eventos.map((e) => e.clase))];
   const clasesEv = presentes.map((c) => ({ etiqueta: c, valor: kpi.eventos.filter((e) => e.clase === c).length, color: COLOR_CLASE[c] || SERIE[0] })).sort((a, b) => b.valor - a.valor);
-  const hz = db.hallazgos.filter((h) => inScope(h.sede));
+  const hz = db.hallazgos.filter((h) => inScope(h.sede) && h.clasificacion !== 'Buena práctica');
   const sedesHz = visibleUnits.filter((u) => hz.some((h) => h.sede === u));
   const umsPar = visibleUnits.filter((u) => paradas.some((p) => p.unidad === u));
   const sedesPlan = visibleUnits.filter((u) => abiertos.some((p) => p.unidad === u));

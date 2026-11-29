@@ -22,6 +22,12 @@ export default function Estadisticas() {
   const sedes = visibleUnits.filter((s) => est.hht[s]);
   const porSede = sedes.map((s) => ({ s, ...indicadores(db, { sedes: [s], meses, anio: ANIO }) }));
   const f2 = (v) => fmtN(v, 2);
+  const promTrab = meses.length ? meses.reduce((s, m) => s + trabajadoresMes(db, visibleUnits, m), 0) / meses.length : 0;
+  const tasaInc = promTrab ? ((ytd.lti + ytd.fat) / promTrab) * 100 : 0;
+  const racs = db.hallazgos.filter((h) => visibleUnits.includes(h.sede) && h.fecha.startsWith(String(ANIO)) && h.clasificacion !== 'Buena práctica');
+  const meta = est.metas.TRIR;
+  const desempeno = (t) => (t <= meta ? ['Bueno', 'ok'] : t <= meta * 1.5 ? ['Alerta', 'warn'] : ['Crítico', 'bad']);
+  const ranking = porSede.map((x) => ({ ...x, sinLti: diasSinLti(db, [x.s]) })).sort((a, b) => b.TRIR - a.TRIR);
 
   const setHht = (s, m, campo, v) => update((d) => { d.estadisticas[campo][s][m] = v === '' ? null : Math.max(0, Number(v)); });
 
@@ -42,6 +48,56 @@ export default function Estadisticas() {
             <Kpi titulo="TRIR" sub="Incidentes registrables" valor={ytd.TRIR} previo={ytdAnt?.TRIR} meta={est.metas.TRIR} formato={f2} alerta={ytd.TRIR > est.metas.TRIR} />
             <Kpi titulo="Días sin LTI" sub="Desde el último accidente con tiempo perdido" valor={sinLti ?? 0} formato={(v) => v} menorEsMejor={false} />
             <Kpi titulo="HHT acumuladas" sub={`${trabajadoresMes(db, visibleUnits, ult)} trabajadores en ${MESES[ult].toLowerCase()}`} valor={ytd.hht} formato={(v) => fmtN(v, 0)} />
+          </div>
+          <div className="kpi-row">
+            <Kpi titulo="IA" sub="Índice de accidentabilidad (IF × IG / 1000)" valor={ytd.IA} previo={ytdAnt?.IA} formato={f2} />
+            <Kpi titulo="Tasa de incidencia" sub="Accidentes incapacitantes por cada 100 trabajadores" valor={tasaInc} formato={f2} />
+            <Kpi titulo="Accidentes incapacitantes" sub={`${ytd.fat} mortales · ${ytd.lti} con tiempo perdido`} valor={ytd.lti + ytd.fat} formato={(v) => v} />
+            <Kpi titulo="Días perdidos" sub="Acumulados en el año" valor={ytd.dias} formato={(v) => v} />
+            <Kpi titulo="Enfermedades ocupacionales" sub="Casos registrados en el año" valor={ytd.eo} formato={(v) => v} />
+            <Kpi titulo="Actos y condiciones" sub={`${racs.filter((h) => h.clasificacion === 'Acto').length} actos · ${racs.filter((h) => h.clasificacion === 'Condición').length} condiciones reportados`} valor={racs.length} formato={(v) => v} menorEsMejor={false} />
+          </div>
+          <Card title="Ranking de desempeño en seguridad por sede · TRIR acumulado">
+            <div className="table-wrap">
+              <table className="table compact">
+                <thead><tr><th>N.º</th><th>Sede</th><th className="right">TRIR</th><th className="right">Vs. meta ({meta})</th><th className="right">LTIR</th><th className="right">IF</th><th className="right">IG</th><th className="right">IA</th><th className="right">Días sin LTI</th><th>Desempeño</th></tr></thead>
+                <tbody>
+                  {ranking.map((x, i) => {
+                    const [d, t] = desempeno(x.TRIR);
+                    return (
+                      <tr key={x.s}>
+                        <td>{i + 1}</td><td>{nombreUnidad(db, x.s)}</td><td className="right"><strong>{f2(x.TRIR)}</strong></td>
+                        <td className={`right ${x.TRIR > meta ? 'txt-bad' : 'txt-ok'}`}>{x.TRIR > meta ? '+' : ''}{f2(x.TRIR - meta)}</td>
+                        <td className="right">{f2(x.LTIR)}</td><td className="right">{f2(x.IF)}</td><td className="right">{f2(x.IG)}</td><td className="right">{f2(x.IA)}</td>
+                        <td className="right">{x.sinLti ?? 'Sin LTI'}</td><td><Badge tone={t}>{d}</Badge></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="muted small">Ordenado de mayor a menor TRIR. Desempeño: bueno si el TRIR está en la meta o por debajo; alerta hasta 50 % por encima de la meta; crítico si la supera en más de 50 %.</p>
+          </Card>
+          <div className="grid-3">
+            <Card title="Índice de frecuencia acumulado">
+              <Lineas etiquetas={meses.map((m) => MESES_C[m])} alto={190} series={[{ nombre: 'IF acumulado', color: SERIE[1], valores: porMes.map((x) => Math.round(x.acum.IF * 100) / 100) }]} meta={est.metas.IF} formato={f2} />
+            </Card>
+            <Card title="Índice de gravedad acumulado">
+              <Lineas etiquetas={meses.map((m) => MESES_C[m])} alto={190} series={[{ nombre: 'IG acumulado', color: SERIE[6], valores: porMes.map((x) => Math.round(x.acum.IG * 100) / 100) }]} formato={f2} />
+            </Card>
+            <Card title="Índice de accidentabilidad acumulado">
+              <Lineas etiquetas={meses.map((m) => MESES_C[m])} alto={190} series={[{ nombre: 'IA acumulado', color: SERIE[3], valores: porMes.map((x) => Math.round(x.acum.IA * 100) / 100) }]} formato={f2} />
+            </Card>
+          </div>
+          <div className="grid-2">
+            <Card title="Accidentes incapacitantes por sede">
+              <BarrasH datos={porSede.filter((x) => x.lti + x.fat).map((x) => ({ etiqueta: nombreUnidad(db, x.s), valor: x.lti + x.fat }))} formato={(v) => v} color={SERIE[7]} />
+              {!porSede.some((x) => x.lti + x.fat) && <p className="muted">Sin accidentes incapacitantes en el año.</p>}
+            </Card>
+            <Card title="Días perdidos por sede">
+              <BarrasH datos={porSede.filter((x) => x.dias).map((x) => ({ etiqueta: nombreUnidad(db, x.s), valor: x.dias }))} formato={(v) => v} color={SERIE[6]} />
+              {!porSede.some((x) => x.dias) && <p className="muted">Sin días perdidos en el año.</p>}
+            </Card>
           </div>
           <div className="grid-2">
             <Card title="TRIR acumulado por mes">

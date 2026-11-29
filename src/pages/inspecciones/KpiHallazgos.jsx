@@ -3,6 +3,7 @@ import { useStore, nombreUnidad, fmtFecha } from '../../store.jsx';
 import { Card, Badge, Empty } from '../../components/ui.jsx';
 import { Barras, BarrasH, Dona, COLOR_ESTADO, SERIE } from '../../components/charts.jsx';
 import { MESES_C, MESES, MES_ACTUAL } from '../../data/seed3.js';
+import { RIESGOS_CRITICOS, ZONAS, esBP } from '../../data/racs.js';
 import { estadoHallazgo, kpisHallazgos, recurrencias, diasRetraso, ESTADOS_HZ, hoyIso, mesDe } from '../../lib/sgsst.js';
 
 const COLOR_EST = { Cerrado: COLOR_ESTADO.ok, 'En proceso': COLOR_ESTADO.info, 'Abierto dentro del plazo': COLOR_ESTADO.warn, 'Abierto fuera del plazo': COLOR_ESTADO.bad };
@@ -12,8 +13,10 @@ export default function KpiHallazgos() {
   const { db, inScope } = useStore();
   const [mes, setMes] = useState('');
   const hoy = hoyIso();
-  const todos = useMemo(() => db.hallazgos.filter((h) => inScope(h.sede)), [db.hallazgos, inScope]);
+  const conBP = useMemo(() => db.hallazgos.filter((h) => inScope(h.sede)), [db.hallazgos, inScope]);
+  const todos = useMemo(() => conBP.filter((h) => !esBP(h)), [conBP]);
   const base = mes === '' ? todos : todos.filter((h) => mesDe(h.fecha) === Number(mes));
+  const bps = (mes === '' ? conBP : conBP.filter((h) => mesDe(h.fecha) === Number(mes))).filter(esBP);
   const k = kpisHallazgos(base, hoy);
   const sedes = [...new Set(todos.map((h) => h.sede))];
   const porSede = sedes.map((s) => {
@@ -41,7 +44,8 @@ export default function KpiHallazgos() {
         <div className="kpi"><span className="kpi-t">% abiertos fuera de plazo</span><strong className={k.pctFuera > 0.1 ? 'bad-t' : ''}>{pc(k.pctFuera)}</strong><span className="kpi-p">{k.fuera} hallazgos</span></div>
         <div className="kpi"><span className="kpi-t">% abiertos dentro de plazo</span><strong>{pc((k.dentro + k.enProceso) / (k.total || 1))}</strong><span className="kpi-p">{k.dentro + k.enProceso} hallazgos</span></div>
         <div className="kpi alerta"><span className="kpi-t">Alto riesgo abiertos</span><strong className={k.altoAbiertos ? 'bad-t' : ''}>{k.altoAbiertos}</strong><span className="kpi-p">{k.altoSinPlan} sin plan de acción</span></div>
-        <div className="kpi"><span className="kpi-t">En patrón recurrente</span><strong>{k.recurrentes}</strong><span className="kpi-p">mismo tipo y sede ≥ 3 veces</span></div>
+        <div className="kpi"><span className="kpi-t">Con riesgo crítico</span><strong className={k.criticos ? 'warn-t' : ''}>{k.criticos}</strong><span className="kpi-p">{k.recurrentes} en patrón recurrente</span></div>
+        <div className="kpi"><span className="kpi-t">Buenas prácticas</span><strong className="ok-t">{bps.length}</strong><span className="kpi-p">{k.total ? `${Math.round((k.verificados / k.total) * 100)}% con verificación HSE` : ''}</span></div>
       </div>
 
       <div className="grid-2">
@@ -76,6 +80,19 @@ export default function KpiHallazgos() {
         </Card>
         <Card title="Por tipo de inspección">
           <Dona centro={k.total} subcentro="hallazgos" datos={[['Planeada', SERIE[0]], ['Inopinada', SERIE[1]], ['Gerencial', SERIE[2]], ['Comité SST', SERIE[3]]].map(([r, c]) => ({ etiqueta: r, valor: base.filter((h) => h.tipoInspeccion === r).length, color: c }))} />
+        </Card>
+      </div>
+
+      <div className="grid-3">
+        <Card title="Riesgo crítico asociado">
+          {k.criticos ? <BarrasH datos={RIESGOS_CRITICOS.map((r) => ({ etiqueta: r, valor: base.filter((h) => h.riesgoCritico === r).length })).filter((d) => d.valor).sort((a, b) => b.valor - a.valor)} formato={(v) => v} /> : <Empty>Sin reportes con riesgo crítico.</Empty>}
+        </Card>
+        <Card title="Por zona">
+          <Dona centro={k.total} subcentro="reportes" datos={ZONAS.map((z, i) => ({ etiqueta: z, valor: base.filter((h) => h.zona === z).length, color: SERIE[i] }))} />
+        </Card>
+        <Card title="Por turno y tipo de acción">
+          <Dona centro={k.total} subcentro="reportes" datos={[{ etiqueta: 'Turno día', valor: base.filter((h) => h.turno !== 'Noche').length, color: SERIE[3] }, { etiqueta: 'Turno noche', valor: base.filter((h) => h.turno === 'Noche').length, color: SERIE[6] }]} />
+          <p className="muted small" style={{ textAlign: 'center', margin: '6px 0 0' }}>{base.filter((h) => h.tipoAccion === 'Correctiva').length} acciones correctivas · {base.filter((h) => h.tipoAccion === 'Preventiva').length} preventivas</p>
         </Card>
       </div>
 

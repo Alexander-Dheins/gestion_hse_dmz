@@ -24,12 +24,15 @@ export function rangoAntiguedad(h, hoy = hoyIso()) {
 // Patrón recurrente: el mismo tipo de hallazgo, en la misma sede, 3 o más veces en el año
 export function recurrencias(hallazgos) {
   const c = {};
-  hallazgos.forEach((h) => { const k = `${h.sede}|${h.subtipo}`; c[k] = (c[k] || 0) + 1; });
-  return (h) => (c[`${h.sede}|${h.subtipo}`] || 0) >= 3;
+  hallazgos.filter((h) => h.clasificacion !== 'Buena práctica').forEach((h) => { const k = `${h.sede}|${h.subtipo}`; c[k] = (c[k] || 0) + 1; });
+  return (h) => h.clasificacion !== 'Buena práctica' && (c[`${h.sede}|${h.subtipo}`] || 0) >= 3;
 }
 export const TONO_HZ = { Cerrado: 'ok', 'En proceso': 'info', 'Abierto dentro del plazo': 'warn', 'Abierto fuera del plazo': 'bad' };
 
-export function kpisHallazgos(lista, hoy = hoyIso()) {
+export function kpisHallazgos(todo, hoy = hoyIso()) {
+  // Las buenas prácticas se cuentan aparte: no son hallazgos por cerrar
+  const lista = todo.filter((h) => h.clasificacion !== 'Buena práctica');
+  const buenas = todo.length - lista.length;
   const est = (e) => lista.filter((h) => estadoHallazgo(h, hoy) === e).length;
   const rec = recurrencias(lista);
   const total = lista.length || 1;
@@ -43,6 +46,9 @@ export function kpisHallazgos(lista, hoy = hoyIso()) {
     recurrentes: lista.filter(rec).length,
     actos: lista.filter((h) => h.clasificacion === 'Acto').length,
     condiciones: lista.filter((h) => h.clasificacion === 'Condición').length,
+    buenas,
+    criticos: lista.filter((h) => h.riesgoCritico).length,
+    verificados: lista.filter((h) => h.verificacionHSE).length,
   };
 }
 
@@ -81,7 +87,7 @@ export function indicadores(db, { sedes, meses, anio }) {
   const IF = hht ? ((lti + fat) * 1e6) / hht : 0;
   const IG = hht ? (dias * 1e6) / hht : 0;
   return {
-    eventos: ev, hht, lti, fat, wrc: n(['WRC']), mtc: n(['MTC']), fac: n(['FAC']), registrables, dias,
+    eventos: ev, hht, lti, fat, wrc: n(['WRC']), mtc: n(['MTC']), fac: n(['FAC']), eo: n(['EO']), registrables, dias,
     IF, IG, IA: (IF * IG) / 1000,
     LTIR: hht ? (lti * 2e5) / hht : 0,
     TRIR: hht ? (registrables * 2e5) / hht : 0,

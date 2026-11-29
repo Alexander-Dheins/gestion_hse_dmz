@@ -344,3 +344,52 @@ td.pg-c { border: 2px solid #fff; }
   .nav-close:hover { background: rgba(255, 255, 255, .08); }
   .brand { position: relative; }
 }
+.hz-clas.bp { background: #e6f4ea; color: #15803d; display: inline-flex; gap: 3px; align-items: center; }
+.hz-crit { display: inline-flex; gap: 3px; align-items: center; font-size: 11px; font-weight: 600; color: #b42318; background: #fdecec; border-radius: 999px; padding: 1px 7px; }
+.hz-verif { display: inline-flex; gap: 3px; align-items: center; font-size: 11px; color: #15803d; margin-top: 2px; }
+.racs-box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px 12px; background: #fafbfc; margin: 4px 0 12px; }
+.lid-table th { font-size: 11px; white-space: nowrap; }
+.lid-c { position: relative; min-width: 62px; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: 4px 6px 7px; font: inherit; font-size: 12px; color: #3b4a5c; cursor: pointer; overflow: hidden; }
+.lid-c strong { font-size: 13px; }
+.lid-c i { position: absolute; left: 0; bottom: 0; height: 3px; }
+.lid-c em { display: block; font-style: normal; font-size: 10px; color: #6b7785; }
+.lid-c.ok { background: #f0f9f3; } .lid-c.ok i { background: #15803d; }
+.lid-c.warn { background: #fff8eb; } .lid-c.warn i { background: #d97706; }
+.lid-c.bad { background: #fff3f3; } .lid-c.bad i { background: #c0262d; }
+.lid-c:disabled { cursor: default; }
+
+/* ---------- Programas anuales P/E/A ---------- */
+.pea-table td, .pea-table th { padding-left: 4px; padding-right: 4px; }
+.pea-act { min-width: 300px; max-width: 420px; }
+.pea-nom { display: flex; gap: 4px; align-items: flex-start; background: none; border: none; padding: 0; font: inherit; font-weight: 600; text-align: left; cursor: pointer; color: #1f2b3a; }
+.pea-nom svg { flex: none; margin-top: 3px; color: #6b7785; }
+.pea-sub { padding-left: 17px; }
+.pea { width: 26px; height: 24px; border-radius: 5px; border: 1px dashed #d4dbe5; background: #fff; font: inherit; font-size: 11.5px; font-weight: 700; padding: 0; color: #5b6b80; }
+.pea.ed { cursor: pointer; } .pea.ed:hover { border-color: #9fb6d4; }
+.pea.P { border: 1px solid #b9cde6; background: #eef4fb; color: #1d5fa8; }
+.pea.P.atr { border-color: #f0b4b4; background: #fdecec; color: #b42318; }
+.pea.E { border: 1px solid #15803d; background: #15803d; color: #fff; }
+.pea.A { border: 1px solid #d97706; background: #fff3dc; color: #a35a00; }
+b.pea { display: inline-grid; place-items: center; width: 20px; height: 18px; border-radius: 4px; font-size: 10.5px; }
+.pea-agg { font-size: 11.5px; font-weight: 600; color: #3b4a5c; } .pea-agg.ok { color: #15803d; } .pea-agg.bad { color: #b42318; }
+.mes-hoy { background: #f5f9ff; }
+.pea-det td { background: #fafbfc; }
+.pea-det .dl { margin: 4px 0 8px 18px; }
+.pg-ley { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; font-size: 12.5px; }
+.pg-ley span { display: inline-flex; gap: 5px; align-items: center; }
+.aud-res { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-left: 18px; font-size: 13px; align-items: center; }
+.ic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.ic-card { background: #fff; border: 1px solid var(--line); border-top: 3px solid #98a2b3; border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.ic-card.ok { border-top-color: #15803d; } .ic-card.warn { border-top-color: #d97706; } .ic-card.bad { border-top-color: #c0262d; }
+.ic-top { display: flex; justify-content: space-between; align-items: center; }
+.ic-cod { font-size: 12px; font-weight: 700; color: #5b6b80; letter-spacing: .04em; }
+.ic-nom { font-size: 14.5px; }
+.ic-val { font-size: 26px; font-weight: 700; color: #1f2b3a; }
+.ic-val small { font-size: 12px; font-weight: 500; color: #6b7785; margin-left: 6px; }
+.ic-f { font-size: 11.5px; color: #6b7785; font-style: italic; }
+input.num { width: 90px; text-align: right; }
+.txt-ok { color: #15803d; }
+.lid-table td { padding: 6px 3px; }
+.lid-table td:first-child { min-width: 130px; }
+.lid-c { min-width: 50px; padding: 4px 4px 7px; }
+@media (min-width: 1280px) { .kpi-row { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); } }
