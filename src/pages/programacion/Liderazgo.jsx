@@ -5,6 +5,7 @@ import { Card, Modal, Field, Badge, Stat, Empty } from '../../components/ui.jsx'
 import { ROLES } from '../../data/seed.js';
 import { ACTIVIDADES_LID, PERIODOS, plantillaDeRol, cuotasDePlantilla } from '../../data/liderazgo.js';
 import { valoracion } from '../../lib/sgsst.js';
+import { CODIGOS } from '../../data/equipo.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -30,7 +31,8 @@ export default function Liderazgo({ y, m }) {
     const ini = `${y}-${pad(m + 1)}-01`;
     const fin = `${y}-${pad(m + 1)}-${pad(new Date(Date.UTC(y, m + 1, 0)).getUTCDate())}`;
     let dias = 0;
-    (db.programacion || []).filter((a) => a.personaId === pid && a.desde <= fin && a.hasta >= ini).forEach((a) => {
+    const ids = (db.equipo || []).filter((e) => e.usuarioId === pid).map((e) => e.id);
+    (db.programacion || []).filter((a) => ids.includes(a.personaId) && !CODIGOS[a.codigo] && a.desde <= fin && a.hasta >= ini).forEach((a) => {
       const d1 = a.desde < ini ? ini : a.desde; const d2 = a.hasta > fin ? fin : a.hasta;
       dias += Math.round((Date.parse(d2) - Date.parse(d1)) / 86400000) + 1;
     });

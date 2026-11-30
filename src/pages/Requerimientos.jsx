@@ -5,6 +5,7 @@ import { useStore, nombreUnidad, fmtFecha, hoy, nextId } from '../store.jsx';
 import { Card, PageHeader, Modal, Field, Stat, Badge, Empty } from '../components/ui.jsx';
 import { ESTADOS_REQ, COLOR_REQ, PRIORIDADES } from '../data/requerimientos.js';
 import { leerFecha } from '../lib/importHallazgos.js';
+import RegistroRqs from './requerimientos/RegistroRqs.jsx';
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const DS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
@@ -15,6 +16,18 @@ const abierto = (r) => !['Entregado', 'Cancelado'].includes(r.estado);
 const mas = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 export default function Requerimientos() {
+  const [params, setParams] = useSearchParams();
+  const vista = params.get('vista') === 'rqs' ? 'rqs' : 'gantt';
+  const tabs = (
+    <div className="tabs tabs-main">
+      <button className={vista === 'gantt' ? 'active' : ''} onClick={() => setParams({}, { replace: true })}>Gantt por parada</button>
+      <button className={vista === 'rqs' ? 'active' : ''} onClick={() => setParams({ vista: 'rqs' }, { replace: true })}>Registro de RQs por operación</button>
+    </div>
+  );
+  return vista === 'rqs' ? <RegistroRqs tabs={tabs} /> : <GanttReq tabs={tabs} />;
+}
+
+function GanttReq({ tabs }) {
   const { db, user, visibleUnits, update } = useStore();
   const [params, setParams] = useSearchParams();
   const h = hoy();
@@ -131,6 +144,7 @@ export default function Requerimientos() {
           <button className="btn" onClick={() => nuevo('grupo')} disabled={!paradas.length}><FolderPlus size={15} /> Encabezado</button>
           <button className="btn btn-primary" onClick={() => nuevo('req')} disabled={!paradas.length}><Plus size={16} /> Requerimiento</button>
         </>} />
+      {tabs}
 
       <div className="stats">
         <Stat label="Requerimientos" value={total} hint={`${enProceso} en proceso · ${subtareas.filter((r) => r.estado === 'Pendiente').length} pendientes`} />

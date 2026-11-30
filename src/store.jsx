@@ -7,6 +7,7 @@ import { completarRacs } from './data/racs.js';
 import { buildLiderazgo } from './data/liderazgo.js';
 import { buildProgramas, GES_BASE } from './data/programas.js';
 import { buildRequerimientos } from './data/requerimientos.js';
+import { completarParadas, buildEquipo, buildRoster, buildReporteSemanal, buildRqs } from './data/equipo.js';
 import { seccionDeRuta } from './lib/secciones.js';
 
 const KEY = 'ssoma-dmz-demo-v3';
@@ -39,6 +40,15 @@ function completar(db) {
   if (!db.liderazgo) db.liderazgo = buildLiderazgo(db);
   if (!db.programas) db.programas = buildProgramas();
   if (!db.requerimientos) db.requerimientos = buildRequerimientos(db);
+  completarParadas(db);
+  if (!db.rosterV1) {
+    // Gestión del equipo HSE: equipo, roster diario, reporte de los lunes y registro de RQs
+    db.equipo = buildEquipo(db);
+    db.programacion = buildRoster(db, db.equipo);
+    db.reporteSemanal = buildReporteSemanal();
+    db.rqs = buildRqs(db);
+    db.rosterV1 = true;
+  }
   if (!db.ges) db.ges = GES_BASE.map((g) => ({ ...g })) ;
   if (!db.capParams) db.capParams = { brigadistas: 24, csst: 12, notaMinima: 14 };
   if (!db.actividad) {

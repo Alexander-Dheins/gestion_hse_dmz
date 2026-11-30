@@ -448,3 +448,71 @@ input.num { width: 90px; text-align: right; }
 .req-hist { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; background: #fafbfc; }
 .req-hist > div { display: flex; gap: 6px; align-items: center; padding: 2px 0; }
 .req-hist i { width: 9px; height: 9px; border-radius: 50%; }
+
+/* Roster del equipo HSE */
+.rs-grp { min-height: 30px; }
+.rs-grp .gt-name { font-size: 12.5px; gap: 8px; }
+.rs-row { min-height: 40px; }
+.rs-name { gap: 6px; }
+.rs-who { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+.rs-who strong, .rs-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-who strong { font-size: 12.5px; }
+.rs-who span { font-size: 11px; }
+.rs-click { cursor: copy; }
+.rs-bar { top: 8px; height: 24px; padding: 0 5px; font-size: 11px; justify-content: center; }
+.rs-bar.cod { color: #1f2b3a; font-weight: 700; box-shadow: none; }
+.rs-bar.venc { outline-color: #c0262d; }
+.gt-bar.par { position: absolute; }
+.rs-movi { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 255, 255, .35); border-right: 1px dashed rgba(255, 255, 255, .8); }
+.gt-bar.par span { position: relative; }
+.rs-cuota { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+.rs-cuota.ok { background: #e3f4e8; color: #15803d; }
+.rs-cuota.bad { background: #fde5e5; color: #c0262d; }
+.rs-cob { min-height: 30px; background: #f6f8fb; }
+.rs-cob .gt-name { background: #f6f8fb; font-size: 11.5px; }
+.rs-cel { position: absolute; top: 5px; height: 20px; border-radius: 4px; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+.rs-cel.ok { background: #d9f0e0; color: #15803d; }
+.rs-cel.warn { background: #fdecc8; color: #9a5b00; }
+.rs-cel.bad { background: #fbd5d5; color: #c0262d; }
+.eq-tabla th.eq-h, .eq-tabla td.eq-h { text-align: center; font-size: 11px; white-space: nowrap; }
+.eq-tabla tr.clickable { cursor: pointer; }
+.eq-tabla tr.clickable:hover td { background: #f6f9fd; }
+.eq-sede { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.eq-sede i { width: 10px; height: 10px; border-radius: 3px; }
+.txt-ok { color: #15803d; }
+.eq-homo { display: flex; flex-wrap: wrap; gap: 6px; }
+.eq-pill { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; }
+.eq-pill input { margin: 0; }
+.eq-pill.on { background: #e8f1fd; border-color: #9cc3f0; color: #0e4a8a; }
+.eq-sub { margin: 12px 0 6px; font-size: 13px; }
+.eq-mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.eq-mapa label { display: flex; gap: 8px; align-items: center; }
+.eq-mapa code { min-width: 54px; font-weight: 700; background: #eef1f5; padding: 3px 6px; border-radius: 4px; font-size: 12px; }
+.eq-mapa select { flex: 1; min-width: 0; }
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 16px; }
+.rp-tit { display: inline-flex; gap: 8px; align-items: center; }
+.rp-tit i { width: 12px; height: 12px; border-radius: 3px; }
+.rp-h { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5b6b80; margin: 14px 0 6px; display: flex; align-items: center; gap: 6px; }
+.rp-h .btn { margin-left: auto; text-transform: none; letter-spacing: 0; }
+.rp-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.rp-lista li { display: flex; gap: 6px; align-items: flex-start; padding: 6px 8px; background: #fff7ec; border-left: 3px solid #d97706; border-radius: 4px; font-size: 13px; }
+.rp-lista.fb li { background: #eef5ff; border-left-color: #257de0; }
+.rp-lista li span { flex: 1; }
+.rp-add { display: flex; gap: 6px; margin-top: 6px; }
+.rp-add input { flex: 1; }
+@media (max-width: 640px) { .rp-grid { grid-template-columns: 1fr; } }
+.rq-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .rq-grid { grid-template-columns: 1fr; } }
+.rq-ev { display: flex; gap: 6px; align-items: center; }
+.rq-ev input { flex: 1; }
+.rq-seg { border-left: 2px solid var(--line); margin: 4px 0 12px 4px; padding-left: 12px; display: grid; gap: 6px; font-size: 13px; }
+.rq-seg div { display: flex; flex-direction: column; }
+.gt-ley .rs-ley-venc { background: #fff; border: 2px solid #c0262d; }
+.rs-cuota.warn { background: #f1f3f6; color: #5b6b80; }
+.eq-tabla td:nth-child(2) { min-width: 210px; }
+.eq-tabla td:nth-child(3), .eq-tabla td:nth-child(4) { white-space: nowrap; }
+.rp-add input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; background: #fff; }
+.rq-grid { grid-template-columns: 1fr !important; }
+.rq-tabla td:nth-child(4) { min-width: 240px; }
+.rq-tabla td:nth-child(8) { min-width: 260px; }
+.rq-tabla td:nth-child(3) { white-space: nowrap; }
