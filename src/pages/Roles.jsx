@@ -8,7 +8,6 @@ const MATRIZ = [
   ['Inspecciones y observaciones', 'V', 'V·A', 'C·E', 'C', 'C', 'V', '—', 'C'],
   ['Incidentes y accidentes', 'V·A', 'A', 'C·E', 'C', 'C', 'C', 'C', 'C'],
   ['Planes de acción', 'A', 'C·A', 'C·E', 'V', 'E', 'E', '—', 'V'],
-  ['Permisos de alto riesgo', 'V', 'A', 'A', 'V', 'V', 'C·A', '—', 'C·A'],
   ['IPERC y PETS', 'V', 'A', 'C·E', 'V', 'E', 'V', '—', 'V'],
   ['Paradas de planta', 'C', 'C·A', 'A', 'V', 'V', 'C·E', '—', '—'],
   ['Personal y acreditación', 'V', 'E', 'V', 'C·E', 'V', 'V', 'E (aptitud)', 'V (propio)'],

@@ -188,6 +188,7 @@ a.row-link:hover { background: #f7f9fc; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
 .seg button { border: none; background: #fff; padding: 5px 10px; cursor: pointer; font-size: 12px; font-weight: 600; color: #667085; border-right: 1px solid var(--line); }
 .seg button:last-child { border-right: none; }
+.seg button.on { background: #0e2a4d; color: #fff; }
 .seg button.on.cumple { background: var(--ok-bg); color: var(--ok); }
 .seg button.on.no { background: var(--bad-bg); color: var(--bad); }
 .seg button.on.na { background: #eef1f5; color: #344054; }

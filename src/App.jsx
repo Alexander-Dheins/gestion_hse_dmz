@@ -8,8 +8,7 @@ import Administracion from './pages/Administracion.jsx';
 import Programacion from './pages/Programacion.jsx';
 import Unidades from './pages/Unidades.jsx';
 import ParadaDetalle from './pages/ParadaDetalle.jsx';
-import Permisos from './pages/Permisos.jsx';
-import PermisoDetalle from './pages/PermisoDetalle.jsx';
+import Requerimientos from './pages/Requerimientos.jsx';
 import Iperc from './pages/Iperc.jsx';
 import Inspecciones from './pages/Inspecciones.jsx';
 import Incidentes from './pages/Incidentes.jsx';
@@ -39,8 +38,8 @@ export default function App() {
         <Route path="unidades/:id" element={<UnidadDetalle />} />
         <Route path="paradas" element={<Navigate to="/unidades" replace />} />
         <Route path="paradas/:id" element={<ParadaDetalle />} />
-        <Route path="permisos" element={<Permisos />} />
-        <Route path="permisos/:id" element={<PermisoDetalle />} />
+        <Route path="permisos/*" element={<Navigate to="/" replace />} />
+        <Route path="requerimientos" element={<Requerimientos />} />
         <Route path="iperc" element={<Iperc />} />
         <Route path="inspecciones" element={<Inspecciones />} />
         <Route path="incidentes" element={<Incidentes />} />

@@ -6,6 +6,7 @@ import { buildProgramacion } from './data/programacion.js';
 import { completarRacs } from './data/racs.js';
 import { buildLiderazgo } from './data/liderazgo.js';
 import { buildProgramas, GES_BASE } from './data/programas.js';
+import { buildRequerimientos } from './data/requerimientos.js';
 import { seccionDeRuta } from './lib/secciones.js';
 
 const KEY = 'ssoma-dmz-demo-v3';
@@ -37,6 +38,7 @@ function completar(db) {
   completarRacs(db);
   if (!db.liderazgo) db.liderazgo = buildLiderazgo(db);
   if (!db.programas) db.programas = buildProgramas();
+  if (!db.requerimientos) db.requerimientos = buildRequerimientos(db);
   if (!db.ges) db.ges = GES_BASE.map((g) => ({ ...g })) ;
   if (!db.capParams) db.capParams = { brigadistas: 24, csst: 12, notaMinima: 14 };
   if (!db.actividad) {

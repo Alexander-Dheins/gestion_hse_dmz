@@ -69,12 +69,6 @@ export default function Reportes() {
           <tbody>{paradas.length ? paradas.map((p) => <tr key={p.id}><td>{p.id}</td><td>{p.equipo}</td><td>{p.tipo}</td><td>{p.avance}%</td></tr>) : <tr><td colSpan="4" className="muted">Sin paradas en curso</td></tr>}</tbody>
         </table>
 
-        <h4 className="h4">Permisos de alto riesgo del día</h4>
-        <table className="table compact">
-          <thead><tr><th>N.º</th><th>Tipo</th><th>Tarea</th><th>Estado</th></tr></thead>
-          <tbody>{permisos.length ? permisos.map((p) => <tr key={p.id}><td>{p.id}</td><td>{TIPOS_PERMISO[p.tipo]}</td><td>{p.tarea}</td><td><Badge>{p.estado}</Badge></td></tr>) : <tr><td colSpan="4" className="muted">Sin permisos en la fecha</td></tr>}</tbody>
-        </table>
-
         <h4 className="h4">Inspecciones del día</h4>
         <table className="table compact">
           <thead><tr><th>N.º</th><th>Tipo</th><th>Inspector</th><th>Cumplimiento</th><th>Hallazgos</th></tr></thead>

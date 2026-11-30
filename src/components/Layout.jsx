@@ -2,7 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Building2, FileSignature, Grid3x3, ClipboardCheck, AlertTriangle, ListChecks,
   Users, GraduationCap, FolderTree, FileText, ShieldCheck, CalendarDays, Leaf, Award, LogOut, RotateCcw, Menu, FileStack, LayoutGrid,
-  FileWarning, BarChart3, FileBarChart, Network, UserCog, Lock, X,
+  FileWarning, BarChart3, FileBarChart, Network, UserCog, Lock, X, PackageCheck,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -18,7 +18,6 @@ export const NAV = [
     { to: '/unidades', label: 'Unidades mineras', icon: Building2, roles: STAFF },
   ] },
   { grupo: 'Operación HSE', items: [
-    { to: '/permisos', label: 'Permisos de alto riesgo', icon: FileSignature, roles: ALL },
     { to: '/iperc', label: 'IPERC', icon: Grid3x3, roles: ALL },
     { to: '/inspecciones', label: 'Inspecciones', icon: ClipboardCheck, roles: ALL },
     { to: '/incidentes', label: 'Eventos e incidentes', icon: AlertTriangle, roles: ALL },
@@ -30,6 +29,9 @@ export const NAV = [
     { to: '/personal', label: 'Personal y acreditación', icon: Users, roles: ALL },
     { to: '/capacitaciones', label: 'Capacitaciones', icon: GraduationCap, roles: STAFF },
     { to: '/programacion', label: 'Programación de líderes', icon: CalendarDays, roles: STAFF },
+  ] },
+  { grupo: 'Recursos', items: [
+    { to: '/requerimientos', label: 'Requerimientos', icon: PackageCheck, roles: STAFF },
   ] },
   { grupo: 'Indicadores', items: [
     { to: '/estadisticas', label: 'Estadísticas de seguridad', icon: BarChart3, roles: ['gerente', 'lider', 'supervisor', 'asistente', 'analista'] },

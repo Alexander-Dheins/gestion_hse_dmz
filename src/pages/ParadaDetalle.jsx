@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Plus, CheckSquare, Square, UserPlus, Trash2 } from 'lucide-react';
-import { useStore, can, fmtFecha, nombreUnidad, nombreUsuario, acreditacion, motivosBloqueo } from '../store.jsx';
+import { useStore, can, fmtFecha, nombreUnidad, nombreUsuario, acreditacion, motivosBloqueo, hoy } from '../store.jsx';
 import { Badge, Card, PageHeader, Progress, Empty } from '../components/ui.jsx';
 import { TIPOS_PERMISO } from '../data/seed.js';
 
@@ -115,14 +115,23 @@ export default function ParadaDetalle() {
       </Card>
 
       <div className="grid-2">
-        <Card title="Permisos de la parada" actions={can(user, 'permiso.crear') && p.estado !== 'Cerrada' && <Link className="btn btn-sm" to={`/permisos?nuevo=1&parada=${p.id}`}><Plus size={15} /> Nuevo permiso</Link>}>
-          {permisos.length === 0 && <Empty>Sin permisos registrados.</Empty>}
-          {permisos.map((x) => (
-            <Link key={x.id} to={`/permisos/${x.id}`} className="row-link">
-              <div className="grow"><strong>{x.id} · {TIPOS_PERMISO[x.tipo]}</strong><span className="muted small">{x.tarea}</span></div>
-              <Badge>{x.estado}</Badge>
-            </Link>
-          ))}
+        <Card title="Requerimientos de la parada" actions={<Link className="btn btn-sm" to={`/requerimientos?parada=${p.id}`}>Ver en el Gantt</Link>}>
+          {(() => {
+            const reqs = (db.requerimientos || []).filter((r) => r.paradaId === p.id && r.parentId);
+            if (!reqs.length) return <Empty>Sin requerimientos registrados.</Empty>;
+            const ent = reqs.filter((r) => r.estado === 'Entregado').length;
+            const venc = reqs.filter((r) => !['Entregado', 'Cancelado'].includes(r.estado) && r.fin < hoy()).length;
+            return (
+              <>
+                <p style={{ marginTop: 0 }}><strong>{ent} de {reqs.length}</strong> entregados{venc ? <span className="txt-bad"> · {venc} vencidos</span> : ''}</p>
+                <Progress value={Math.round((ent / reqs.length) * 100)} />
+                {(db.requerimientos || []).filter((r) => r.paradaId === p.id && !r.parentId).map((g) => {
+                  const hijos = reqs.filter((r) => r.parentId === g.id);
+                  return <div key={g.id} className="row-link static"><div className="grow"><strong>{g.nombre}</strong><span className="muted small">{hijos.filter((r) => r.estado === 'Entregado').length} de {hijos.length} entregados</span></div></div>;
+                })}
+              </>
+            );
+          })()}
         </Card>
         <Card title="Inspecciones, hallazgos y eventos">
           {insp.length + inc.length + hz.length === 0 && <Empty>Sin registros.</Empty>}

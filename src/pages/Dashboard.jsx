@@ -53,9 +53,6 @@ export default function Dashboard() {
         <Stat label="Horas hombre" value={kpi.hht.toLocaleString('es-PE')} hint={`${kpi.eventos.length} eventos en el año`} />
       </div>
 
-      {misFirmas.length > 0 && (
-        <Link to="/permisos" className="dash-alerta"><PenLine size={16} /> Tienes {misFirmas.length} permiso(s) de alto riesgo esperando tu firma <ChevronRight size={16} /></Link>
-      )}
       <div className="grid-2 dash-charts">
         <Card title="TRIR acumulado del año" actions={<VerMas to="/estadisticas" />}>
           <Lineas etiquetas={mesesYtd.map((m) => MESES_C[m])} alto={210} meta={metas.TRIR} formato={(v) => v.toFixed(2)}
@@ -97,8 +94,7 @@ function MiPanel() {
   const { db, user } = useStore();
   const yo = db.personal.find((p) => p.id === user.personalId);
   const estado = yo ? acreditacion(yo) : 'bloqueado';
-  const misPermisos = db.permisos.filter((p) => p.unidad === user.unidad && p.firmas.some((f) => f.rol === 'trabajador'));
-  const misFirmas = misPermisos.filter((p) => puedeFirmar(user, p));
+  const misReportes = db.hallazgos.filter((h) => h.reportante?.nombre === user.nombre).sort((a, b) => b.fecha.localeCompare(a.fecha));
   return (
     <>
       <PageHeader title={`Hola, ${user.nombre.split(' ')[0]}`} subtitle={`${user.cargo} · ${nombreUnidad(db, user.unidad)}`} />
@@ -117,12 +113,12 @@ function MiPanel() {
             </>
           )}
         </Card>
-        <Card title="Permisos que esperan tu firma">
-          {misFirmas.length === 0 && <Empty>Nada pendiente.</Empty>}
-          {misFirmas.map((p) => (
-            <Link to={`/permisos/${p.id}`} key={p.id} className="row-link">
-              <div className="grow"><strong>{p.id} · {TIPOS_PERMISO[p.tipo]}</strong><span className="muted small">{p.tarea}</span></div>
-              <Badge>Pendiente firmas</Badge>
+        <Card title="Mis reportes de actos y condiciones">
+          {misReportes.length === 0 && <Empty>Aún no has reportado nada.</Empty>}
+          {misReportes.slice(0, 6).map((h) => (
+            <Link to="/inspecciones" key={h.id} className="row-link">
+              <div className="grow"><strong>{h.id} · {h.clasificacion}</strong><span className="muted small">{h.descripcion}</span></div>
+              <Badge>{h.avance >= 100 ? 'Cerrado' : 'Abierto'}</Badge>
             </Link>
           ))}
         </Card>
