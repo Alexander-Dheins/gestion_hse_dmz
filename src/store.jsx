@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { buildSeed, ROLES, FLUJO_FIRMAS } from './data/seed.js';
 import { sesionModulo } from './acceso/db.jsx';
 import { buildActividad } from './data/actividad.js';
@@ -9,6 +9,10 @@ import { buildProgramas, GES_BASE } from './data/programas.js';
 import { buildRequerimientos } from './data/requerimientos.js';
 import { completarParadas, buildEquipo, buildRoster, buildReporteSemanal, buildRqs } from './data/equipo.js';
 import { seccionDeRuta } from './lib/secciones.js';
+import { completarProgramaInsp } from './data/programaEvidencias.js';
+import { MES_ACTUAL } from './data/seed3.js';
+import { setGeneradorDemo } from './lib/blobs.js';
+import { generarEvidenciaDemo } from './lib/evidenciaDemo.js';
 
 const KEY = 'ssoma-dmz-demo-v3';
 const KEY_USER = 'ssoma-dmz-user';
@@ -37,6 +41,7 @@ function completar(db) {
   });
   if (!db.programacion) db.programacion = buildProgramacion();
   completarRacs(db);
+  completarProgramaInsp(db, MES_ACTUAL);
   if (!db.liderazgo) db.liderazgo = buildLiderazgo(db);
   if (!db.programas) db.programas = buildProgramas();
   if (!db.requerimientos) db.requerimientos = buildRequerimientos(db);
@@ -75,6 +80,9 @@ export function raizSede(db, sede) {
 
 export function StoreProvider({ children }) {
   const [db, setDb] = useState(load);
+  const dbRef = useRef(db);
+  dbRef.current = db;
+  useEffect(() => { setGeneradorDemo(async (id) => { const a = dbRef.current.archivos.find((x) => x.id === id); return a?.demo ? generarEvidenciaDemo(a) : null; }); }, []);
   const [userId, setUserIdState] = useState(() => {
     try { return localStorage.getItem(KEY_USER); } catch { return null; }
   });

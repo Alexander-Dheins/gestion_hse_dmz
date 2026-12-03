@@ -27,9 +27,13 @@ export const leerBlob = (id) => tx('readonly', (s) => s.get(id)).catch(() => nul
 export const borrarBlob = (id) => tx('readwrite', (s) => s.delete(id)).catch(() => null);
 
 const urls = new Map();
+// Generador de contenido para archivos de demostración que aún no tienen contenido guardado
+let generador = null;
+export const setGeneradorDemo = (fn) => { generador = fn; };
 export async function urlDe(id) {
   if (urls.has(id)) return urls.get(id);
-  const b = await leerBlob(id);
+  let b = await leerBlob(id);
+  if (!b && generador) { b = await generador(id).catch(() => null); if (b) await guardarBlob(id, b).catch(() => null); }
   if (!b) return null;
   const u = URL.createObjectURL(b);
   urls.set(id, u);

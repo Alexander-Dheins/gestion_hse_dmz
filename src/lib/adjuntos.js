@@ -6,6 +6,7 @@ import { guardarBlob } from './blobs.js';
 export const SECCIONES = {
   hallazgos: { nombre: 'Inspecciones · evidencias de hallazgos', corto: 'Inspecciones', ruta: '/inspecciones' },
   incidentes: { nombre: 'Eventos e incidentes · evidencias', corto: 'Eventos e incidentes', ruta: '/incidentes' },
+  programaInsp: { nombre: 'Inspecciones · evidencias del programa anual', corto: 'Programa anual de inspecciones', ruta: '/inspecciones?tab=programa' },
 };
 export const MAX_MB = 25;
 

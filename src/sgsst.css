@@ -516,3 +516,29 @@ input.num { width: 90px; text-align: right; }
 .rq-tabla td:nth-child(4) { min-width: 240px; }
 .rq-tabla td:nth-child(8) { min-width: 260px; }
 .rq-tabla td:nth-child(3) { white-space: nowrap; }
+
+/* Resumen de un mes del programa de inspecciones */
+.rm-top { display: grid; grid-template-columns: 240px 1fr; gap: 20px; margin-bottom: 14px; align-items: start; }
+.rm-kpi { display: flex; flex-direction: column; gap: 3px; background: #f6f8fb; border-radius: 10px; padding: 14px 16px; }
+.rm-kpi strong { font-size: 30px; line-height: 1.1; }
+.rm-bar { height: 8px; background: #e3e8ef; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+.rm-bar i { display: block; height: 100%; background: #15803d; }
+.rm-bar i.warn { background: #d97706; } .rm-bar i.bad { background: #c0262d; }
+.rm-dl dt { display: flex; align-items: center; gap: 5px; }
+.rm-obs { margin-top: 10px; background: #fff7ec; border-left: 3px solid #d97706; border-radius: 4px; padding: 6px 12px; font-size: 13px; }
+.rm-obs p { margin: 4px 0; }
+@media (max-width: 640px) { .rm-top { grid-template-columns: 1fr; } }
+.pd-top { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
+.pd-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pd-kpis > div { display: flex; flex-direction: column; gap: 2px; background: #f6f8fb; border-radius: 10px; padding: 12px 14px; }
+.pd-kpis strong { font-size: 26px; }
+.pd-hist td.pd-sel, .pd-hist th.pd-sel { box-shadow: inset 0 0 0 2px #0e2a4d; }
+.pd-hist sup { font-size: 9px; margin-left: 2px; }
+.pd-h { font-size: 18px; margin: 22px 0 10px; }
+.pd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; }
+.pd-tit { display: inline-flex; gap: 10px; align-items: center; }
+.pd-acc { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.pd-fisico { display: flex; gap: 8px; align-items: flex-start; background: #f6f8fb; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #44536a; }
+@media (max-width: 900px) { .pd-top { grid-template-columns: 1fr; } .pd-grid { grid-template-columns: 1fr; } .pd-kpis { grid-template-columns: 1fr 1fr 1fr; } }
+.back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); text-decoration: none; margin-bottom: 8px; }
+.back-link:hover { color: var(--primary); }

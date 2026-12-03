@@ -11,6 +11,7 @@ import ParadaDetalle from './pages/ParadaDetalle.jsx';
 import Requerimientos from './pages/Requerimientos.jsx';
 import Iperc from './pages/Iperc.jsx';
 import Inspecciones from './pages/Inspecciones.jsx';
+import ProgramaDetalle from './pages/inspecciones/ProgramaDetalle.jsx';
 import Incidentes from './pages/Incidentes.jsx';
 import Planes from './pages/Planes.jsx';
 import Personal from './pages/Personal.jsx';
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="requerimientos" element={<Requerimientos />} />
         <Route path="iperc" element={<Iperc />} />
         <Route path="inspecciones" element={<Inspecciones />} />
+        <Route path="inspecciones/programa/:actId" element={<ProgramaDetalle />} />
         <Route path="incidentes" element={<Incidentes />} />
         <Route path="planes" element={<Planes />} />
         <Route path="personal" element={<Personal />} />
