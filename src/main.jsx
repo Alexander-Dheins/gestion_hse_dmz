@@ -10,6 +10,7 @@ import './portal/portal.css';
 import './acceso/acceso.css';
 import './sgsst.css';
 import AdminApp from './admin/AdminApp.jsx';
+import { BASE, esBaseSsoma } from './lib/variante.js';
 
 // Panel central de acceso:
 //   /                 -> portal (splash + selección de módulo)
@@ -22,15 +23,15 @@ const path = window.location.pathname;
 const enModulo = (base) => path === base || path.startsWith(base + '/');
 
 // Compatibilidad: enlaces antiguos del HSE sin prefijo (/paradas, /iperc, …) pasan a /ssoma
-const RUTAS_HSE = ['unidades', 'paradas', 'permisos', 'iperc', 'inspecciones', 'incidentes', 'planes', 'personal', 'epp', 'archivos', 'reportes', 'roles', 'salud', 'ambiente', 'gestion', 'formatos', 'fase', 'no-conformidades', 'estadisticas', 'reporte-mensual', 'sgsst', 'administracion', 'programacion', 'requerimientos'];
+const RUTAS_HSE = ['actos', 'mi-gestion', 'unidades', 'paradas', 'permisos', 'iperc', 'inspecciones', 'incidentes', 'planes', 'personal', 'epp', 'archivos', 'reportes', 'roles', 'salud', 'ambiente', 'gestion', 'formatos', 'fase', 'no-conformidades', 'estadisticas', 'reporte-mensual', 'sgsst', 'administracion', 'programacion', 'requerimientos'];
 const primero = path.split('/')[1];
 if (RUTAS_HSE.includes(primero)) window.history.replaceState(null, '', '/ssoma' + path);
 
 let root;
-if (enModulo('/ssoma') || RUTAS_HSE.includes(primero)) {
+if (esBaseSsoma() || RUTAS_HSE.includes(primero)) {
   root = (
     <StoreProvider>
-      <BrowserRouter basename="/ssoma">
+      <BrowserRouter basename={RUTAS_HSE.includes(primero) ? '/ssoma' : BASE}>
         <App />
       </BrowserRouter>
     </StoreProvider>

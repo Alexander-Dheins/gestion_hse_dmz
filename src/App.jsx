@@ -3,6 +3,9 @@ import { useStore } from './store.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import MiGestion from './pages/MiGestion.jsx';
+import ActosCondiciones from './pages/ActosCondiciones.jsx';
+import { VARIANTE } from './lib/variante.js';
 import UnidadDetalle from './pages/UnidadDetalle.jsx';
 import Administracion from './pages/Administracion.jsx';
 import Programacion from './pages/Programacion.jsx';
@@ -34,7 +37,10 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Dashboard />} />
+        <Route index element={VARIANTE === 't2' ? <MiGestion /> : <Dashboard />} />
+        <Route path="panel" element={<Dashboard />} />
+        <Route path="mi-gestion" element={<MiGestion />} />
+        <Route path="actos" element={<ActosCondiciones />} />
         <Route path="unidades" element={<Unidades />} />
         <Route path="unidades/:id" element={<UnidadDetalle />} />
         <Route path="paradas" element={<Navigate to="/unidades" replace />} />

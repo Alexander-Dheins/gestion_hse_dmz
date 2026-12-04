@@ -1,3 +1,4 @@
+import { BASE } from '../lib/variante.js';
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { seedAcceso } from './seed.js';
 
@@ -56,7 +57,7 @@ export function sesionModulo(mod) {
 
 export function cerrarSesion(mod) {
   setSesion(mod, null);
-  window.location.href = mod === 'cap' ? '/capacitaciones' : mod === 'ssoma' ? '/ssoma' : '/admin';
+  window.location.href = mod === 'cap' ? '/capacitaciones' : mod === 'ssoma' ? BASE : '/admin';
 }
 
 // Perfiles de SSOMA DMZ que se pueden asignar (en la demo, cada uno corresponde a un usuario de prueba del módulo)

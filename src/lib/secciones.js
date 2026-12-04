@@ -4,6 +4,7 @@ export const STAFF = ['gerente', 'lider', 'supervisor', 'asistente', 'analista',
 
 export const SECCIONES_SISTEMA = [
   { to: '/', label: 'Tablero', grupo: 'General', roles: ALL, fija: true },
+  { to: '/mi-gestion', label: 'Mi gestión', grupo: 'General', roles: ALL, fija: true },
   { to: '/unidades', label: 'Unidades mineras', grupo: 'General', roles: STAFF },
   { to: '/iperc', label: 'IPERC', grupo: 'Operación HSE', roles: ALL },
   { to: '/inspecciones', label: 'Inspecciones', grupo: 'Operación HSE', roles: ALL },
@@ -26,7 +27,7 @@ export const SECCIONES_SISTEMA = [
   { to: '/administracion', label: 'Administración de usuarios', grupo: 'Administración', roles: ['gerente'] },
 ];
 // Rutas internas que pertenecen a otra sección
-const ALIAS = { '/paradas': '/unidades' };
+const ALIAS = { '/paradas': '/unidades', '/actos': '/inspecciones', '/panel': '/' };
 
 export const seccionesPorRol = (rol) => SECCIONES_SISTEMA.filter((s) => s.roles.includes(rol)).map((s) => s.to);
 export const seccionesDe = (user) => (user?.secciones ? user.secciones : seccionesPorRol(user?.rol));
@@ -37,7 +38,7 @@ export function permitido(user, to) {
 }
 // Sección a la que pertenece una ruta (sin el prefijo /ssoma)
 export function seccionDeRuta(path) {
-  let p = (path || '/').replace(/^\/ssoma/, '') || '/';
+  let p = (path || '/').replace(/^\/ssoma(-t[12])?/, '') || '/';
   Object.entries(ALIAS).forEach(([a, b]) => { if (p === a || p.startsWith(a + '/')) p = b; });
   if (p === '/' || p === '') return SECCIONES_SISTEMA[0];
   return SECCIONES_SISTEMA.filter((s) => s.to !== '/' && (p === s.to || p.startsWith(s.to + '/'))).sort((a, b) => b.to.length - a.to.length)[0] || null;

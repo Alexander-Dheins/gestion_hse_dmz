@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { GraduationCap, ShieldCheck, ArrowRight, IdCard, Mail, Settings } from 'lucide-react';
 import Logo from './Logo.jsx';
+import { VERSIONES } from '../lib/variante.js';
 
 const VISTO = 'dmz_splash_visto';
 
@@ -66,6 +67,10 @@ export default function Portal() {
               <span className="pt-card-go">Entrar <ArrowRight size={16} /></span>
             </a>
           ))}
+        </div>
+        <div className="pt-versiones">
+          <span>SSOMA DMZ · versiones para comparar:</span>
+          {VERSIONES.map((v) => <a key={v.id} href={v.base}>{v.nombre}</a>)}
         </div>
       </main>
       <footer className="pt-foot">
